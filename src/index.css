@@ -1,0 +1,248 @@
+@import "@fontsource/manrope/400.css";
+@import "@fontsource/manrope/500.css";
+@import "@fontsource/manrope/600.css";
+@import "@fontsource/manrope/700.css";
+@import "@fontsource/geist/400.css";
+@import "@fontsource/geist/500.css";
+@import "@fontsource/geist/600.css";
+@import "@fontsource/geist/700.css";
+@import "tailwindcss";
+
+:root {
+  --bg-root: #f7f7f2;
+  --bg-soft: #fbfaf9;
+  --bg-white: #ffffff;
+  --bg-black: #000000;
+  --bg-dark-card: #141414;
+  --ink-primary: #191818;
+  --ink-muted: #5c5b5a;
+  --border-dashed: #dcdad4;
+  --border-subtle: #e5e3de;
+  --shadow-border:
+    0px 0px 0px 1px oklch(0 0 0 / 0.06),
+    0px 1px 2px -1px oklch(0 0 0 / 0.06),
+    0px 2px 4px 0px oklch(0 0 0 / 0.04);
+  --shadow-border-hover:
+    0px 0px 0px 1px oklch(0 0 0 / 0.1),
+    0px 4px 10px -2px oklch(0 0 0 / 0.08),
+    0px 10px 20px -4px oklch(0 0 0 / 0.05);
+  --ease-consult: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-root);
+  color: var(--ink-primary);
+  font-family: "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-root);
+  color: var(--ink-primary);
+  overflow-x: clip;
+  line-height: 1.6;
+}
+
+::selection {
+  background-color: #191818;
+  color: #ffffff;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f2f1ed;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #b8b6b2;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #191818;
+}
+
+:focus-visible {
+  outline: 2px solid #191818;
+  outline-offset: 2px;
+}
+
+.dark-surface :focus-visible {
+  outline-color: #ffffff;
+}
+
+/* Balanced typography & readable prose */
+.font-display {
+  font-family: "Manrope", sans-serif;
+  letter-spacing: -0.045em;
+  line-height: 1.18;
+  text-wrap: balance;
+}
+
+.font-body {
+  font-family: "Geist", sans-serif;
+  text-wrap: pretty;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Neutral 1px image outlines from Make Interfaces Feel Better */
+.img-frame-light {
+  outline: 1px solid oklch(0 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+.img-frame-dark {
+  outline: 1px solid oklch(1 0 0 / 0.1);
+  outline-offset: -1px;
+}
+
+/* Elevation cards */
+.elevated-card {
+  box-shadow: var(--shadow-border);
+  transition: box-shadow 200ms ease-out, transform 300ms var(--ease-consult);
+}
+
+.elevated-card:hover {
+  box-shadow: var(--shadow-border-hover);
+}
+
+/* ConsultPro signature dashed service cards */
+.consult-service-card {
+  background-color: #fbfaf9;
+  border: 1px dashed var(--border-dashed);
+  border-radius: 15px;
+  box-shadow:
+    rgba(0, 0, 0, 0.12) 0px 0.6px 0.6px -1.25px,
+    rgba(0, 0, 0, 0.1) 0px 2.3px 2.3px -2.5px,
+    rgba(0, 0, 0, 0.04) 0px 10px 10px -3.75px;
+  transition:
+    transform 0.4s var(--ease-consult),
+    border-color 0.25s ease-out,
+    background-color 0.25s ease-out;
+}
+
+.consult-service-card:hover {
+  transform: translateY(-3px);
+  border-color: #b7b5af;
+  background-color: #ffffff;
+}
+
+/* ConsultPro Team Card inverted corner cutout */
+.team-cutout-corner {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 74px;
+  height: 74px;
+  background-color: #ffffff;
+  border-top-left-radius: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+[dir="rtl"] .team-cutout-corner {
+  right: auto;
+  left: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 26px;
+}
+
+.team-cutout-corner::before {
+  content: "";
+  position: absolute;
+  top: -22px;
+  right: 0;
+  width: 22px;
+  height: 22px;
+  background: radial-gradient(circle at top left, transparent 21.5px, #ffffff 22px);
+}
+
+.team-cutout-corner::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: -22px;
+  width: 22px;
+  height: 22px;
+  background: radial-gradient(circle at top left, transparent 21.5px, #ffffff 22px);
+}
+
+[dir="rtl"] .team-cutout-corner::before {
+  right: auto;
+  left: 0;
+  background: radial-gradient(circle at top right, transparent 21.5px, #ffffff 22px);
+}
+
+[dir="rtl"] .team-cutout-corner::after {
+  left: auto;
+  right: -22px;
+  background: radial-gradient(circle at top right, transparent 21.5px, #ffffff 22px);
+}
+
+/* ConsultPro dual-label slide hover pill button */
+.pill-slide-label {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  height: 1.4em;
+  line-height: 1.4em;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.pill-slide-label > span {
+  display: block;
+  transition: transform 0.38s var(--ease-consult);
+}
+
+.group:hover .pill-slide-label > span {
+  transform: translateY(-100%);
+}
+
+/* Nav link expanding underline */
+.nav-link-line {
+  position: relative;
+  display: inline-block;
+}
+
+.nav-link-line::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -4px;
+  width: 0;
+  height: 1.5px;
+  background-color: currentColor;
+  transition: width 0.3s var(--ease-consult);
+}
+
+.nav-link-line:hover::after,
+.nav-link-line.active::after {
+  width: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

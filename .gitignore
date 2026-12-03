@@ -4,6 +4,7 @@ dist/
 .catalyst/
 .catalystrc
 catalyst.json
+cli-config.json
 .impeccable/
 tsconfig.tsbuildinfo
 *.log

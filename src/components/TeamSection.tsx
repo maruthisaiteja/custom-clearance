@@ -1,8 +1,12 @@
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useRef } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { ArrowUpRight } from '@phosphor-icons/react';
 import { useApp } from '../context/AppContext';
-import { CONSULT_EASE, SectionEyebrow } from './ConsultPrimitives';
+import { scrollToTarget } from '../lib/motion';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const TEAM_PHOTOS = [
   '/images/team-director.jpg',
@@ -11,71 +15,97 @@ const TEAM_PHOTOS = [
 ];
 
 export const TeamSection: React.FC = () => {
-  const { t, setPreselectedOfficer, showToast } = useApp();
+  const { t, locale, setPreselectedOfficer, showToast } = useApp();
+  const sectionRef = useRef<HTMLElement>(null);
+
+  useGSAP(
+    () => {
+      const cards = gsap.utils.toArray<HTMLElement>('.meridian-team-card', sectionRef.current);
+      if (cards.length > 0) {
+        gsap.fromTo(
+          cards,
+          { opacity: 0.25, y: 18 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.48,
+            stagger: 0.08,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: 'top 90%',
+              once: true,
+            },
+          }
+        );
+      }
+    },
+    { scope: sectionRef, dependencies: [locale] }
+  );
 
   const handleSelectMember = (memberName: string) => {
     setPreselectedOfficer(memberName);
-    showToast('Specialist selected', `${memberName} assigned to your clearance inquiry`, 'info');
-    const el = document.querySelector('#contact');
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showToast('Specialist assigned', `${memberName} linked to your clearance inquiry`, 'info');
+    scrollToTarget('#contact', -72);
   };
 
   return (
     <section
+      ref={sectionRef}
       id="our-team"
-      className="scroll-mt-[84px] w-full bg-white py-20 sm:py-28 px-5 sm:px-10"
+      className="scroll-mt-[68px] w-full bg-white text-[#0d1117] py-20 sm:py-28 px-5 sm:px-10 border-b border-[#dce1ea]"
     >
-      <div className="max-w-[1360px] mx-auto">
-        <div className="flex flex-col items-center text-center max-w-[740px] mx-auto gap-4 mb-14">
-          <SectionEyebrow label={t.team.eyebrow} />
-          <h2 className="font-display text-[36px] sm:text-[46px] lg:text-[53px] font-medium leading-[1.15] tracking-[-0.05em] text-[#191818]">
-            {t.team.headline}
-          </h2>
-          <p className="font-body text-[16px] sm:text-[18px] text-[#5c5b5a] leading-[1.6]">
-            {t.team.subtitle}
-          </p>
+      <div className="max-w-[1440px] mx-auto space-y-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+          <div className="lg:col-span-7 space-y-3">
+            <p className="font-mono-tech text-[11.5px] font-medium tracking-[0.08em] uppercase text-[#1e56f0]">
+              {t.team.eyebrow}
+            </p>
+            <h2 className="font-monument text-[38px] sm:text-[52px] lg:text-[64px] uppercase text-[#0d1117]">
+              {t.team.headline}
+            </h2>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="font-body text-[15.5px] leading-[1.6] text-[#4c5565] max-w-[460px] lg:ms-auto">
+              {t.team.subtitle}
+            </p>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {t.team.members.map((member, idx) => (
-            <motion.article
+            <article
               key={member.name}
-              initial={{ opacity: 0, y: 18 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, amount: 0.05 }}
-              transition={{ duration: 0.4, delay: idx * 0.05, ease: CONSULT_EASE }}
-              className="group cursor-pointer"
               onClick={() => handleSelectMember(`${member.name} (${member.role})`)}
+              className="meridian-team-card group bg-white rounded-[16px] p-3 border border-[#dce1ea] hover:border-[#1e56f0] transition-colors cursor-pointer"
             >
-              <div className="relative aspect-[4/4.6] rounded-[20px] overflow-hidden bg-[#f2f1ed] img-frame-light">
+              <div className="relative aspect-[4/4.2] rounded-[10px] overflow-hidden bg-[#f4f5f7] img-frame-light">
                 <img
                   src={TEAM_PHOTOS[idx % TEAM_PHOTOS.length]}
                   alt={`${member.name} — ${member.role}`}
-                  className={`w-full h-full object-cover object-top transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03] ${
+                  className={`w-full h-full object-cover object-top transition-transform duration-600 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] ${
                     idx === 2 ? 'brightness-105 contrast-[0.96] saturate-[0.95]' : ''
                   }`}
                 />
-
-                {/* ConsultPro signature inverted bottom-right corner cutout */}
-                <div className="team-cutout-corner">
-                  <span
-                    aria-label={`Consult with ${member.name}`}
-                    className="w-12 h-12 rounded-full bg-[#191818] text-white flex items-center justify-center transition-transform duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 group-hover:rotate-12"
-                  >
-                    <ArrowUpRight className="w-5 h-5" weight="bold" />
-                  </span>
-                </div>
               </div>
 
-              <div className="pt-4 flex flex-wrap items-baseline gap-2">
-                <h3 className="font-display text-[21px] sm:text-[23px] font-medium tracking-[-0.04em] text-[#191818]">
-                  {member.name}
-                </h3>
-                <span className="font-body text-[14px] sm:text-[15px] text-[#5c5b5a]">
-                  - {member.role}
+              <div className="px-2 pt-4 pb-2 flex items-center justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="font-display text-[19px] font-semibold text-[#0d1117] truncate">
+                    {member.name}
+                  </h3>
+                  <p className="font-mono-tech text-[11.5px] text-[#4c5565] truncate mt-0.5">
+                    {member.role}
+                  </p>
+                </div>
+                <span
+                  aria-label={`Assign ${member.name}`}
+                  className="w-10 h-10 rounded-full bg-[#f4f5f7] group-hover:bg-[#1e56f0] text-[#0d1117] group-hover:text-white flex items-center justify-center shrink-0 transition-colors"
+                >
+                  <ArrowUpRight className="w-4 h-4" weight="bold" />
                 </span>
               </div>
-            </motion.article>
+            </article>
           ))}
         </div>
       </div>

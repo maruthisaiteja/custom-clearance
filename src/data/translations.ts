@@ -14,6 +14,9 @@ export interface TranslationDictionary {
     contact: string;
   };
   hero: {
+    overline: string;
+    globeHeadline: string[];
+    globeSubtitle: string;
     slides: {
       headline: string;
       subtitle: string;
@@ -23,6 +26,9 @@ export interface TranslationDictionary {
   };
   trust: {
     eyebrow: string;
+    stickyHeadline: string[];
+    missionPara1: string;
+    missionPara2: string;
     statementBefore: string;
     statementAfter: string;
     trustedCount: string;
@@ -31,10 +37,21 @@ export interface TranslationDictionary {
       label: string;
       dots: number;
     }[];
+    extendedMetrics: {
+      numericEnd: number;
+      decimals?: number;
+      prefix?: string;
+      suffix: string;
+      label: string;
+      staticDisplay?: string;
+    }[];
     testimonialsTitle: string;
   };
   services: {
     eyebrow: string;
+    giantWord: string;
+    trackLeadLines: string[];
+    trackSummary: string;
     headline: string;
     subtitle: string;
     cta: string;
@@ -184,6 +201,10 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       contact: 'Contact',
     },
     hero: {
+      overline: 'HYDERABAD LICENSED CHA · EST. 2012',
+      globeHeadline: ['EVERY LEG', 'OF THE', 'CLEARANCE'],
+      globeSubtitle:
+        'Air cargo, ocean FCL, ICD rail and customs brokerage in Hyderabad — run as one accountable team with live ICEGATE & Zoho CRM visibility.',
       slides: [
         {
           headline: 'Customs Clearance That Delivers Results',
@@ -206,6 +227,11 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
     },
     trust: {
       eyebrow: 'Trusted expertise',
+      stickyHeadline: ['WE CLEAR', 'CARGO.', 'WE OWN', 'THE RELEASE.'],
+      missionPara1:
+        'With every customs discipline under one roof, your supply chain moves at the speed Hyderabad industry demands.',
+      missionPara2:
+        'From RGIA Air Cargo Complex to ICD Sanathnagar and ICD Thimmapur, we unite licensed representation, pre-arrival verification, and real-time Zoho CRM visibility.',
       statementBefore: 'Licensed customs brokers helping you streamline clearance, prevent',
       statementAfter: 'demurrage, and move cargo faster',
       trustedCount: '4000+ shipments cleared · AEO & ISO Certified CHA',
@@ -214,10 +240,21 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         { value: '20K+', label: 'Clearances handled', dots: 2 },
         { value: '15+', label: 'Years CHA experience', dots: 3 },
       ],
+      extendedMetrics: [
+        { numericEnd: 20000, suffix: '+', label: 'Import & export clearances handled' },
+        { numericEnd: 99.0, decimals: 1, suffix: '%', label: 'First-pass ICEGATE & HSN compliance' },
+        { numericEnd: 15, suffix: '+', label: 'Years licensed CHA leadership' },
+        { numericEnd: 24, prefix: '12–', suffix: 'H', label: 'RGIA Air Cargo green-channel release' },
+        { numericEnd: 24, suffix: '/7', staticDisplay: '24/7', label: 'Live shipment tracking & Zoho CRM sync' },
+      ],
       testimonialsTitle: 'Verified Hyderabad & Export Client Endorsements',
     },
     services: {
       eyebrow: 'Our Services',
+      giantWord: 'CUSTOMS SERVICES',
+      trackLeadLines: ['EVERYTHING YOUR', 'CARGO NEEDS.', 'UNDER ONE CHA.'],
+      trackSummary:
+        'From air cargo to inland container depots, we bring 15+ years of licensed practice to every customs filing — one point of contact from pre-alert to factory gate.',
       headline: 'Strategic Customs Solutions For Modern Enterprises',
       subtitle:
         'Licensed Hyderabad Customs House Agent services built to prevent detention, eliminate demurrage, and ensure full compliance.',
@@ -462,6 +499,10 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       contact: 'సంప్రదించండి',
     },
     hero: {
+      overline: 'హైదరాబాద్ లైసెన్స్‌డ్ CHA · EST. 2012',
+      globeHeadline: ['ప్రతి దశలో', 'వేగవంతమైన', 'కస్టమ్స్ సేవ'],
+      globeSubtitle:
+        'RGIA ఎయిర్ కార్గో, ICD సనత్‌నగర్ మరియు తిమ్మాపూర్ వద్ద ఆలస్యం లేని దిగుమతి, ఎగుమతి క్లియరెన్స్ మరియు రియల్-టైమ్ Zoho CRM ట్రాకింగ్.',
       slides: [
         {
           headline: 'హైదరాబాద్‌లో వేగవంతమైన కస్టమ్స్ క్లియరెన్స్',
@@ -484,6 +525,11 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
     },
     trust: {
       eyebrow: 'విశ్వసనీయ నైపుణ్యం',
+      stickyHeadline: ['సరుకు రవాణా.', 'కస్టమ్స్ ఆమోదం.', 'మా బాధ్యత.'],
+      missionPara1:
+        'అన్ని కస్టమ్స్ సేవలు ఒకే చోట ఉండటంతో మీ హైదరాబాద్ సప్లై చైన్ మరింత వేగంగా కదులుతుంది.',
+      missionPara2:
+        'RGIA ఎయిర్ కార్గో నుండి ICD సనత్‌నగర్ వరకు, లైసెన్స్‌డ్ ప్రాతినిధ్యం మరియు రియల్-టైమ్ Zoho CRM ట్రాకింగ్‌ను అందిస్తున్నాము.',
       statementBefore: 'మీ కస్టమ్స్ ప్రక్రియను సులభతరం చేసి, జాప్యం లేకుండా',
       statementAfter: 'సరుకును వేగంగా విడుదల చేసే లైసెన్స్‌డ్ నిపుణులు',
       trustedCount: '4000+ షిప్‌మెంట్లు క్లియర్ చేయబడ్డాయి · AEO & ISO సర్టిఫైడ్ CHA',
@@ -492,10 +538,21 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         { value: '20K+', label: 'క్లియర్ చేసిన సరుకులు', dots: 2 },
         { value: '15+', label: 'సంవత్సరాల CHA అనుభవం', dots: 3 },
       ],
+      extendedMetrics: [
+        { numericEnd: 20000, suffix: '+', label: 'దిగుమతి & ఎగుమతి క్లియరెన్స్‌లు' },
+        { numericEnd: 99.0, decimals: 1, suffix: '%', label: 'ICEGATE & HSN కచ్చితత్వం' },
+        { numericEnd: 15, suffix: '+', label: 'సంవత్సరాల లైసెన్స్‌డ్ CHA అనుభవం' },
+        { numericEnd: 24, prefix: '12–', suffix: 'H', label: 'RGIA ఎయిర్ కార్గో విడుదల సమయం' },
+        { numericEnd: 24, suffix: '/7', staticDisplay: '24/7', label: 'లైవ్ ట్రాకింగ్ & Zoho CRM సింక్' },
+      ],
       testimonialsTitle: 'హైదరాబాద్ క్లయింట్ల అభిప్రాయాలు',
     },
     services: {
       eyebrow: 'మా సేవలు',
+      giantWord: 'మా సేవలు',
+      trackLeadLines: ['మీ కార్గోకు', 'అవసరమైన ప్రతి', 'కస్టమ్స్ సేవ.'],
+      trackSummary:
+        'ఎయిర్ కార్గో నుండి ఇన్‌ల్యాండ్ కంటైనర్ డిపోల వరకు, 15+ సంవత్సరాల అనుభవంతో పూర్తిస్థాయి కస్టమ్స్ క్లియరెన్స్ సేవలు.',
       headline: 'ఆధునిక వ్యాపారాల కోసం సమగ్ర కస్టమ్స్ పరిష్కారాలు',
       subtitle:
         'డెమరేజ్ ఖర్చులను నివారించి, వేగవంతమైన కస్టమ్స్ ఆమోదాలను అందించే హైదరాబాద్ ప్రత్యేక సేవలు.',
@@ -730,6 +787,10 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       contact: 'संपर्क करें',
     },
     hero: {
+      overline: 'हैदराबाद लाइसेंस प्राप्त CHA · EST. 2012',
+      globeHeadline: ['हर चरण में', 'त्वरित कस्टम्स', 'क्लीयरेंस'],
+      globeSubtitle:
+        'RGIA एयर कार्गो, ICD सनथनगर और थिम्मापुर में एक समर्पित लाइसेंस प्राप्त टीम और लाइव ICEGATE व Zoho CRM पारदर्शिता के साथ।',
       slides: [
         {
           headline: 'हैदराबाद में विश्वसनीय कस्टम्स क्लीयरेंस',
@@ -752,6 +813,11 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
     },
     trust: {
       eyebrow: 'विश्वसनीय विशेषज्ञता',
+      stickyHeadline: ['सटीक फाइलिंग.', 'तेज़ रिलीज़.', 'पूर्ण जिम्मेदारी.'],
+      missionPara1:
+        'एक ही छत के नीचे सभी कस्टम्स सेवाओं के साथ आपकी हैदराबाद सप्लाई चेन निर्बाध रूप से आगे बढ़ती है।',
+      missionPara2:
+        'RGIA एयर कार्गो से लेकर ICD सनथनगर तक, हम लाइसेंस प्राप्त प्रतिनिधित्व और लाइव Zoho CRM अपडेट प्रदान करते हैं।',
       statementBefore: 'लाइसेंस प्राप्त कस्टम्स ब्रोकर जो आपकी क्लीयरेंस को सरल बनाते हैं और',
       statementAfter: 'डेमरेज से बचाकर कार्गो को तेज़ी से रिलीज़ करते हैं',
       trustedCount: '4000+ शिपमेंट क्लियर · AEO & ISO प्रमाणित CHA',
@@ -760,10 +826,21 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         { value: '20K+', label: 'पूर्ण क्लीयरेंस', dots: 2 },
         { value: '15+', label: 'वर्षों का CHA अनुभव', dots: 3 },
       ],
+      extendedMetrics: [
+        { numericEnd: 20000, suffix: '+', label: 'सफल आयात एवं निर्यात क्लीयरेंस' },
+        { numericEnd: 99.0, decimals: 1, suffix: '%', label: 'प्रथम-प्रयास ICEGATE व HSN सटीकता' },
+        { numericEnd: 15, suffix: '+', label: 'वर्षों का लाइसेंस प्राप्त CHA नेतृत्व' },
+        { numericEnd: 24, prefix: '12–', suffix: 'H', label: 'औसत RGIA एयर कार्गो रिलीज़' },
+        { numericEnd: 24, suffix: '/7', staticDisplay: '24/7', label: 'लाइव ट्रैकिंग व Zoho CRM सिंक' },
+      ],
       testimonialsTitle: 'सत्यापित हैदराबाद और निर्यात ग्राहक समीक्षाएं',
     },
     services: {
       eyebrow: 'हमारी सेवाएं',
+      giantWord: 'कस्टम्स सेवाएं',
+      trackLeadLines: ['आपके कार्गो की', 'हर ज़रूरत.', 'एक ही CHA डेस्क पर.'],
+      trackSummary:
+        'एयर कार्गो से लेकर इनलैंड कंटेनर डिपो तक, 15+ वर्षों के अनुभव के साथ प्री-अलर्ट से डिलीवरी तक पूर्ण कस्टम्स सेवा।',
       headline: 'आधुनिक आयातकों व निर्यातकों के लिए रणनीतिक कस्टम्स समाधान',
       subtitle:
         'हैदराबाद में समर्पित CHA सेवाएं जो देरी रोकें, लागत बचाएं और पूर्ण कानूनी अनुपालन सुनिश्चित करें।',
@@ -998,6 +1075,10 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       contact: 'تواصل معنا',
     },
     hero: {
+      overline: 'وكيل جمركي مرخص في حيدر أباد · 2012',
+      globeHeadline: ['كل مرحلة من', 'التخليص الجمركي', 'بمسؤولية واحدة'],
+      globeSubtitle:
+        'الشحن الجوي والحاويات البحرية ومحطات ICD في حيدر أباد تحت فريق واحد مرخص مع تتبع مباشر ومزامنة Zoho CRM.',
       slides: [
         {
           headline: 'تخليص جمركي موثوق يحقق النتائج في حيدر أباد',
@@ -1020,6 +1101,11 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
     },
     trust: {
       eyebrow: 'خبرة معتمدة',
+      stickyHeadline: ['ننجز التخليص.', 'نضمن الفسح.', 'بلا تأخير.'],
+      missionPara1:
+        'مع جميع خدمات التخليص الجمركي تحت سقف واحد، تتحرك شحناتك عبر حيدر أباد بالسرعة التي يتطلبها عملك.',
+      missionPara2:
+        'من مجمع RGIA الجوي إلى محطة ICD ساناثناغار، نجمع بين التمثيل المرخص والرؤية المباشرة عبر Zoho CRM.',
       statementBefore: 'وسطاء جمركيون مرخصون لتسريع الفسح الجمركي ومنع',
       statementAfter: 'غرامات التأخير وضمان تدفق بضائعك بأمان',
       trustedCount: 'أكثر من 4000 شحنة منجزة · معتمد AEO و ISO',
@@ -1028,10 +1114,21 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         { value: '20K+', label: 'معاملة جمركية منجزة', dots: 2 },
         { value: '15+', label: 'عاماً من الخبرة المرخصة', dots: 3 },
       ],
+      extendedMetrics: [
+        { numericEnd: 20000, suffix: '+', label: 'شحنة استيراد وتصدير منجزة' },
+        { numericEnd: 99.0, decimals: 1, suffix: '%', label: 'دقة الامتثال الجمركي عبر ICEGATE' },
+        { numericEnd: 15, suffix: '+', label: 'عاماً من الخبرة المرخصة' },
+        { numericEnd: 24, prefix: '12–', suffix: 'ساعة', label: 'معدل الإفراج الجوي عبر RGIA' },
+        { numericEnd: 24, suffix: '/7', staticDisplay: '24/7', label: 'تتبع لحظي ومزامنة Zoho CRM' },
+      ],
       testimonialsTitle: 'شهادات عملاء الاستيراد والتصدير في حيدر أباد والخليج',
     },
     services: {
       eyebrow: 'خدماتنا الجمركية',
+      giantWord: 'خدمات الجمارك',
+      trackLeadLines: ['كل ما تحتاجه', 'شحناتك.', 'تحت وكيل واحد.'],
+      trackSummary:
+        'من الشحن الجوي إلى الموانئ الجافة، نقدم أكثر من 15 عاماً من الخبرة الجمركية الميدانية في حيدر أباد.',
       headline: 'حلول تخليص جمركي متكاملة للشركات الحديثة',
       subtitle:
         'خدمات وكيل التخليص الجمركي في حيدر أباد المصممة لمنع احتجاز الشحنات وخفض التكاليف الجمركية.',
@@ -1265,6 +1362,10 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
       contact: '联系我们',
     },
     hero: {
+      overline: '海得拉巴持牌清关代理 CHA · 2012年创立',
+      globeHeadline: ['全程可控', '海得拉巴', '合规清关'],
+      globeSubtitle:
+        '海得拉巴 RGIA 航空货运、海运整柜与 ICD 内陆港一站式清关代理，集成 ICEGATE 申报与 Zoho CRM 实时追踪。',
       slides: [
         {
           headline: '海得拉巴高效合规清关代理',
@@ -1287,6 +1388,11 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
     },
     trust: {
       eyebrow: '专业资质信赖',
+      stickyHeadline: ['合规申报.', '极速放行.', '全程负责.'],
+      missionPara1:
+        '所有清关与口岸合规能力集于一处，让您的海得拉巴跨境供应链始终领先一步。',
+      missionPara2:
+        '从 RGIA 国际机场货运站到 ICD Sanathnagar 与 Thimmapur，我们将持牌现场代理与 Zoho CRM 实时协同融为一体。',
       statementBefore: '持牌清关专家助您简化申报流程、避免',
       statementAfter: '滞港延误并加速货物放行',
       trustedCount: '已清关 4000+ 票货物 · AEO & ISO 认证 CHA',
@@ -1295,10 +1401,21 @@ export const TRANSLATIONS: Record<LocaleCode, TranslationDictionary> = {
         { value: '20K+', label: '累计清关票数', dots: 2 },
         { value: '15+', label: '年持牌清关经验', dots: 3 },
       ],
+      extendedMetrics: [
+        { numericEnd: 20000, suffix: '+', label: '累计完成进出口清关票数' },
+        { numericEnd: 99.0, decimals: 1, suffix: '%', label: 'ICEGATE 一次审单合规准确率' },
+        { numericEnd: 15, suffix: '+', label: '年持牌报关管理团队经验' },
+        { numericEnd: 24, prefix: '12–', suffix: 'H', label: 'RGIA 空港绿色通道平均放行' },
+        { numericEnd: 24, suffix: '/7', staticDisplay: '24/7', label: '实时物流节点与 CRM 状态同步' },
+      ],
       testimonialsTitle: '海得拉巴及进出口客户真实评价',
     },
     services: {
       eyebrow: '核心清关服务',
+      giantWord: '清关服务',
+      trackLeadLines: ['跨境清关全链', '一站协同', '直达工厂交付.'],
+      trackSummary:
+        '涵盖空运到内陆集装箱港的六大持牌清关学科，从抵港预审到放行派送全程单一窗口对接。',
       headline: '面向现代进出口企业的海得拉巴战略清关方案',
       subtitle:
         '专为海得拉巴贸易商打造的持牌报关服务，防止货物扣留并全面降低滞箱滞港成本。',

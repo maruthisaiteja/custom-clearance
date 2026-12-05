@@ -9,7 +9,8 @@ import {
 } from '@phosphor-icons/react';
 import { EASYWAY_BRAND } from '../data/customsData';
 import { useApp } from '../context/AppContext';
-import { CONSULT_EASE, PillCTA, SectionEyebrow } from './ConsultPrimitives';
+import { scrollToTarget } from '../lib/motion';
+import { MERIDIAN_EASE, MeridianPillCTA } from './MeridianPrimitives';
 
 export const CtaAndContactSection: React.FC = () => {
   const {
@@ -98,7 +99,11 @@ export const CtaAndContactSection: React.FC = () => {
       `${form.notes}${preselectedOfficer ? ` [Assigned: ${preselectedOfficer}]` : ''}`
     );
 
-    if (crmConfig.autoSyncOnSubmit && crmConfig.webhookUrl) {
+    const isLocalHost =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost');
+
+    if (crmConfig.autoSyncOnSubmit && crmConfig.webhookUrl && !isLocalHost) {
       try {
         await fetch(crmConfig.webhookUrl, {
           method: 'POST',
@@ -134,101 +139,111 @@ export const CtaAndContactSection: React.FC = () => {
 
   return (
     <>
-      {/* SECTION 8: BOTTOM FULL-BLEED CTA BANNER */}
-      <section className="relative w-full h-[540px] sm:h-[600px] bg-[#141414] overflow-hidden flex items-center justify-center">
-        <img
-          src="/images/cta-office.jpg"
-          alt="EasyWay Hyderabad Customs Headquarters"
-          className="absolute inset-0 w-full h-full object-cover object-center"
-        />
+      {/* SECTION: SOVEREIGN MARITIME BLUE CLIENT PORTAL CALLOUT (Replaces dark black slab) */}
+      <section className="relative w-full py-20 sm:py-24 px-5 sm:px-10 bg-white">
         <div
-          className="absolute inset-0"
+          className="max-w-[1440px] mx-auto rounded-[24px] overflow-hidden relative px-6 sm:px-14 py-16 sm:py-20 text-white shadow-[0_24px_60px_rgba(30,86,240,0.22)]"
           style={{
-            background:
-              'linear-gradient(180deg, rgba(14,14,14,0.72) 0%, rgba(14,14,14,0.62) 55%, rgba(0,0,0,0.88) 100%)',
+            background: 'linear-gradient(135deg, #0e2259 0%, #1d44b8 54%, #2f63ff 100%)',
           }}
-        />
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.35 }}
-          transition={{ duration: 0.65, ease: CONSULT_EASE }}
-          className="relative z-10 max-w-[780px] mx-auto px-5 text-center flex flex-col items-center gap-5"
         >
-          <SectionEyebrow label={t.ctaBanner.eyebrow} dark />
-          <h2 className="font-display text-[36px] sm:text-[48px] lg:text-[54px] font-medium leading-[1.14] tracking-[-0.05em] text-white">
-            {t.ctaBanner.headline}
-          </h2>
-          <p className="font-body text-[16px] sm:text-[18px] leading-[1.6] text-white/85 max-w-[600px]">
-            {t.ctaBanner.subtitle}
-          </p>
-          <div className="pt-2">
-            <PillCTA
-              label={t.ctaBanner.button}
-              variant="light"
-              onClick={() => setActiveOverlay('portal')}
-            />
-          </div>
-        </motion.div>
+          <img
+            src="/images/hero-2.jpg"
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-20 mix-blend-luminosity"
+          />
+
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.35 }}
+            transition={{ duration: 0.55, ease: MERIDIAN_EASE }}
+            className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8"
+          >
+            <div className="max-w-[700px] space-y-4">
+              <p className="font-mono-tech text-[11.5px] tracking-[0.08em] uppercase text-[#c7d6ff]">
+                {t.ctaBanner.eyebrow} · AEO & ISO CERTIFIED CHA
+              </p>
+              <h2 className="font-monument text-[38px] sm:text-[52px] lg:text-[62px] uppercase text-white">
+                {t.ctaBanner.headline}
+              </h2>
+              <p className="font-body text-[15.5px] sm:text-[17.5px] leading-[1.6] text-white/85 max-w-[560px]">
+                {t.ctaBanner.subtitle}
+              </p>
+            </div>
+
+            <div className="shrink-0">
+              <MeridianPillCTA
+                label={t.ctaBanner.button}
+                variant="light"
+                onClick={() => setActiveOverlay('portal')}
+              />
+            </div>
+          </motion.div>
+        </div>
       </section>
 
-      {/* SECTION 9: CONSULTPRO CLEAN DARK CONTACT PORTAL */}
+      {/* SECTION: CRISP LIGHT EDITORIAL ZOHO WEB-TO-LEAD INQUIRY PORTAL */}
       <section
         id="contact"
-        className="scroll-mt-[84px] dark-surface w-full bg-black text-white py-20 sm:py-28 px-5 sm:px-10"
+        className="scroll-mt-[68px] w-full bg-white text-[#0d1117] py-16 sm:py-24 px-5 sm:px-10 border-t border-[#dce1ea]"
       >
-        <div className="max-w-[1360px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-          {/* Left Column matching ConsultPro Contact layout */}
+        <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
+          {/* Left Directory Column */}
           <div className="lg:col-span-5 space-y-8 pt-2">
             <div className="space-y-4">
-              <h2 className="font-display text-[44px] sm:text-[56px] font-normal leading-[1.1] tracking-[-0.05em] text-white">
+              <p className="font-mono-tech text-[11.5px] font-semibold tracking-[0.08em] uppercase text-[#2f63ff]">
+                HYDERABAD CHA DESK
+              </p>
+              <h2 className="font-monument text-[48px] sm:text-[62px] uppercase text-[#0d1117]">
                 {t.contact.title}
               </h2>
-              <p className="font-body text-[16px] sm:text-[17px] leading-[1.6] text-white/75 max-w-[420px]">
+              <p className="font-body text-[15.5px] sm:text-[17px] leading-[1.6] text-[#4c5565] max-w-[440px]">
                 {t.contact.subtitle}
               </p>
             </div>
 
-            <div className="h-[1px] w-full bg-white/15" />
+            <div className="h-[1px] w-full bg-[#dce1ea]" />
 
-            <div className="space-y-4 font-body text-[15px] text-white/90">
+            <div className="space-y-4 font-body text-[15px] text-[#0d1117]">
               <a
                 href={`tel:${EASYWAY_BRAND.phonePrimary.replace(/\s+/g, '')}`}
-                className="flex items-center gap-3.5 hover:text-white transition-colors"
+                className="flex items-center gap-3.5 hover:text-[#2f63ff] transition-colors"
               >
-                <Phone className="w-4 h-4 text-white/70 shrink-0" weight="fill" />
-                <span className="tabular-nums">
+                <Phone className="w-4 h-4 text-[#2f63ff] shrink-0" weight="fill" />
+                <span className="font-mono-tech text-[14px] font-medium">
                   {EASYWAY_BRAND.phonePrimary} · {EASYWAY_BRAND.phoneSecondary}
                 </span>
               </a>
 
               <a
                 href={`mailto:${EASYWAY_BRAND.email}`}
-                className="flex items-center gap-3.5 hover:text-white transition-colors"
+                className="flex items-center gap-3.5 hover:text-[#2f63ff] transition-colors"
               >
-                <Envelope className="w-4 h-4 text-white/70 shrink-0" weight="fill" />
+                <Envelope className="w-4 h-4 text-[#2f63ff] shrink-0" weight="fill" />
                 <span>{EASYWAY_BRAND.email}</span>
               </a>
 
               <div className="flex items-start gap-3.5 pt-2">
-                <MapPin className="w-4 h-4 text-white/70 shrink-0 mt-1" weight="fill" />
+                <MapPin className="w-4 h-4 text-[#2f63ff] shrink-0 mt-1" weight="fill" />
                 <div className="space-y-1">
-                  <p className="text-[12px] uppercase tracking-[0.05em] text-white/50">
+                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.06em] text-[#687385]">
                     {t.contact.hubLabel}
                   </p>
-                  <p className="text-white/85 text-[14.5px] leading-[1.55]">
+                  <p className="text-[#0d1117] text-[14.5px] leading-[1.55]">
                     {EASYWAY_BRAND.hyderabadHub}
                   </p>
                 </div>
               </div>
 
               <div className="flex items-start gap-3.5">
-                <MapPin className="w-4 h-4 text-white/70 shrink-0 mt-1" />
+                <MapPin className="w-4 h-4 text-[#687385] shrink-0 mt-1" />
                 <div className="space-y-1">
-                  <p className="text-[12px] uppercase tracking-[0.05em] text-white/50">
+                  <p className="font-mono-tech text-[11px] uppercase tracking-[0.06em] text-[#687385]">
                     {t.contact.corpLabel}
                   </p>
-                  <p className="text-white/75 text-[14px] leading-[1.55]">
+                  <p className="text-[#4c5565] text-[14px] leading-[1.55]">
                     {EASYWAY_BRAND.corporateAddress}
                   </p>
                 </div>
@@ -236,21 +251,21 @@ export const CtaAndContactSection: React.FC = () => {
             </div>
           </div>
 
-          {/* Right Column: Clean Elevated #141414 Card */}
-          <div className="lg:col-span-7 rounded-[20px] bg-[#141414] border border-white/10 p-6 sm:p-9">
+          {/* Right Column: Clean Light Architectural Inquiry Sheet */}
+          <div className="lg:col-span-7 rounded-[20px] bg-[#f6f8fc] border border-[#dce1ea] p-6 sm:p-9">
             {submittedRef ? (
               <div className="py-12 text-center space-y-5">
-                <div className="w-14 h-14 rounded-full bg-white text-[#191818] mx-auto flex items-center justify-center">
+                <div className="w-14 h-14 rounded-full bg-[#2f63ff] text-white mx-auto flex items-center justify-center">
                   <CheckCircle className="w-8 h-8" weight="fill" />
                 </div>
                 <div className="space-y-2 max-w-[460px] mx-auto">
-                  <h3 className="font-display text-[28px] font-medium tracking-[-0.04em] text-white">
+                  <h3 className="font-display text-[26px] font-semibold text-[#0d1117]">
                     {t.contact.successTitle}
                   </h3>
-                  <p className="font-body text-[15px] text-white/75 leading-[1.6]">
+                  <p className="font-body text-[15px] text-[#4c5565] leading-[1.6]">
                     {t.contact.successSub}
                   </p>
-                  <p className="font-mono text-[13px] text-emerald-400 pt-1">
+                  <p className="font-mono-tech text-[13.5px] font-semibold text-emerald-700 pt-1">
                     Reference: {submittedRef}
                   </p>
                 </div>
@@ -258,32 +273,30 @@ export const CtaAndContactSection: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setSubmittedRef(null)}
-                    className="h-[46px] px-6 rounded-full bg-white text-[#191818] font-medium text-[14.5px] cursor-pointer"
+                    className="h-[44px] px-6 rounded-full bg-[#2f63ff] hover:bg-[#1f4fe0] text-white font-mono-tech text-[11.5px] uppercase tracking-[0.06em] font-medium cursor-pointer transition-colors"
                   >
                     New Clearance Inquiry
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      document.querySelector('#operations')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="h-[46px] px-6 rounded-full bg-white/10 border border-white/20 text-white font-medium text-[14.5px] cursor-pointer"
+                    onClick={() => scrollToTarget('#operations', -72)}
+                    className="h-[44px] px-6 rounded-full bg-white border border-[#dce1ea] hover:border-[#2f63ff] text-[#0d1117] font-mono-tech text-[11.5px] uppercase tracking-[0.06em] cursor-pointer transition-colors"
                   >
-                    View Operations Hub
+                    View Live Tracker
                   </button>
                 </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} noValidate className="space-y-5">
                 {preselectedOfficer && (
-                  <div className="rounded-[10px] bg-white/8 border border-white/15 px-4 py-2.5 text-[13px] text-white/90">
+                  <div className="rounded-[10px] bg-[#eef2ff] border border-[#2f63ff]/40 px-4 py-2.5 font-mono-tech text-[12px] text-[#0d1117]">
                     Assigned Specialist: {preselectedOfficer}
                   </div>
                 )}
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-body text-[13px] text-white/90 mb-1.5">
+                    <label className="block font-body text-[13px] font-medium text-[#0d1117] mb-1.5">
                       {t.contact.fields.name}
                     </label>
                     <input
@@ -291,17 +304,17 @@ export const CtaAndContactSection: React.FC = () => {
                       value={form.fullName}
                       onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                       placeholder="Ramesh Kumar"
-                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#242424] border border-white/10 text-[14.5px] text-white placeholder:text-white/40 focus:border-white/50 outline-none"
+                      className="w-full h-[46px] px-3.5 rounded-[10px] bg-white border border-[#dce1ea] text-[14.5px] text-[#0d1117] placeholder:text-[#9aa3b2] focus:border-[#2f63ff] outline-none"
                     />
                     {errors.fullName && (
-                      <p className="mt-1 text-[12px] text-red-400 flex items-center gap-1">
+                      <p className="mt-1 text-[12px] text-red-700 flex items-center gap-1">
                         <WarningCircle className="w-3.5 h-3.5" /> {errors.fullName}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block font-body text-[13px] text-white/90 mb-1.5">
+                    <label className="block font-body text-[13px] font-medium text-[#0d1117] mb-1.5">
                       {t.contact.fields.company}
                     </label>
                     <input
@@ -309,17 +322,17 @@ export const CtaAndContactSection: React.FC = () => {
                       value={form.company}
                       onChange={(e) => setForm({ ...form, company: e.target.value })}
                       placeholder="Hyderabad Precision Exports Pvt Ltd"
-                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#242424] border border-white/10 text-[14.5px] text-white placeholder:text-white/40 focus:border-white/50 outline-none"
+                      className="w-full h-[46px] px-3.5 rounded-[10px] bg-white border border-[#dce1ea] text-[14.5px] text-[#0d1117] placeholder:text-[#9aa3b2] focus:border-[#2f63ff] outline-none"
                     />
                     {errors.company && (
-                      <p className="mt-1 text-[12px] text-red-400 flex items-center gap-1">
+                      <p className="mt-1 text-[12px] text-red-700 flex items-center gap-1">
                         <WarningCircle className="w-3.5 h-3.5" /> {errors.company}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block font-body text-[13px] text-white/90 mb-1.5">
+                    <label className="block font-body text-[13px] font-medium text-[#0d1117] mb-1.5">
                       {t.contact.fields.email}
                     </label>
                     <input
@@ -327,17 +340,17 @@ export const CtaAndContactSection: React.FC = () => {
                       value={form.email}
                       onChange={(e) => setForm({ ...form, email: e.target.value })}
                       placeholder="imports@company.in"
-                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#242424] border border-white/10 text-[14.5px] text-white placeholder:text-white/40 focus:border-white/50 outline-none"
+                      className="w-full h-[46px] px-3.5 rounded-[10px] bg-white border border-[#dce1ea] text-[14.5px] text-[#0d1117] placeholder:text-[#9aa3b2] focus:border-[#2f63ff] outline-none"
                     />
                     {errors.email && (
-                      <p className="mt-1 text-[12px] text-red-400 flex items-center gap-1">
+                      <p className="mt-1 text-[12px] text-red-700 flex items-center gap-1">
                         <WarningCircle className="w-3.5 h-3.5" /> {errors.email}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block font-body text-[13px] text-white/90 mb-1.5">
+                    <label className="block font-body text-[13px] font-medium text-[#0d1117] mb-1.5">
                       {t.contact.fields.mobile}
                     </label>
                     <input
@@ -345,23 +358,23 @@ export const CtaAndContactSection: React.FC = () => {
                       value={form.mobile}
                       onChange={(e) => setForm({ ...form, mobile: e.target.value })}
                       placeholder="+91 98490 00000"
-                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#242424] border border-white/10 text-[14.5px] text-white placeholder:text-white/40 focus:border-white/50 outline-none"
+                      className="w-full h-[46px] px-3.5 rounded-[10px] bg-white border border-[#dce1ea] text-[14.5px] text-[#0d1117] placeholder:text-[#9aa3b2] focus:border-[#2f63ff] outline-none"
                     />
                     {errors.mobile && (
-                      <p className="mt-1 text-[12px] text-red-400 flex items-center gap-1">
+                      <p className="mt-1 text-[12px] text-red-700 flex items-center gap-1">
                         <WarningCircle className="w-3.5 h-3.5" /> {errors.mobile}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block font-body text-[13px] text-white/90 mb-1.5">
+                    <label className="block font-body text-[13px] font-medium text-[#0d1117] mb-1.5">
                       {t.contact.fields.service}
                     </label>
                     <select
                       value={form.service}
                       onChange={(e) => setForm({ ...form, service: e.target.value })}
-                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#242424] border border-white/10 text-[14.5px] text-white focus:border-white/50 outline-none"
+                      className="w-full h-[46px] px-3.5 rounded-[10px] bg-white border border-[#dce1ea] text-[14.5px] text-[#0d1117] focus:border-[#2f63ff] outline-none"
                     >
                       <option value="Customs Clearance">Customs Clearance (Import / Export)</option>
                       <option value="HSN & Duty Consultation">HSN & Tariff Consultation</option>
@@ -371,13 +384,13 @@ export const CtaAndContactSection: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block font-body text-[13px] text-white/90 mb-1.5">
+                    <label className="block font-body text-[13px] font-medium text-[#0d1117] mb-1.5">
                       {t.contact.fields.mode}
                     </label>
                     <select
                       value={form.mode}
                       onChange={(e) => setForm({ ...form, mode: e.target.value })}
-                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#242424] border border-white/10 text-[14.5px] text-white focus:border-white/50 outline-none"
+                      className="w-full h-[46px] px-3.5 rounded-[10px] bg-white border border-[#dce1ea] text-[14.5px] text-[#0d1117] focus:border-[#2f63ff] outline-none"
                     >
                       <option value="Air Shipment">Air Shipment (RGIA HYD)</option>
                       <option value="LCL Shipment">LCL Shipment (ICD Sanathnagar)</option>
@@ -388,7 +401,7 @@ export const CtaAndContactSection: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block font-body text-[13px] text-white/90 mb-1.5">
+                    <label className="block font-body text-[13px] font-medium text-[#0d1117] mb-1.5">
                       {t.contact.fields.pol}
                     </label>
                     <input
@@ -396,17 +409,17 @@ export const CtaAndContactSection: React.FC = () => {
                       value={form.pol}
                       onChange={(e) => setForm({ ...form, pol: e.target.value })}
                       placeholder="e.g. Frankfurt (FRA) / Shenzhen"
-                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#242424] border border-white/10 text-[14.5px] text-white placeholder:text-white/40 focus:border-white/50 outline-none"
+                      className="w-full h-[46px] px-3.5 rounded-[10px] bg-white border border-[#dce1ea] text-[14.5px] text-[#0d1117] placeholder:text-[#9aa3b2] focus:border-[#2f63ff] outline-none"
                     />
                     {errors.pol && (
-                      <p className="mt-1 text-[12px] text-red-400 flex items-center gap-1">
+                      <p className="mt-1 text-[12px] text-red-700 flex items-center gap-1">
                         <WarningCircle className="w-3.5 h-3.5" /> {errors.pol}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block font-body text-[13px] text-white/90 mb-1.5">
+                    <label className="block font-body text-[13px] font-medium text-[#0d1117] mb-1.5">
                       {t.contact.fields.pod}
                     </label>
                     <input
@@ -414,17 +427,17 @@ export const CtaAndContactSection: React.FC = () => {
                       value={form.pod}
                       onChange={(e) => setForm({ ...form, pod: e.target.value })}
                       placeholder="Hyderabad (RGIA / ICD Sanathnagar)"
-                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#242424] border border-white/10 text-[14.5px] text-white placeholder:text-white/40 focus:border-white/50 outline-none"
+                      className="w-full h-[46px] px-3.5 rounded-[10px] bg-white border border-[#dce1ea] text-[14.5px] text-[#0d1117] placeholder:text-[#9aa3b2] focus:border-[#2f63ff] outline-none"
                     />
                     {errors.pod && (
-                      <p className="mt-1 text-[12px] text-red-400 flex items-center gap-1">
+                      <p className="mt-1 text-[12px] text-red-700 flex items-center gap-1">
                         <WarningCircle className="w-3.5 h-3.5" /> {errors.pod}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block font-body text-[13px] text-white/90 mb-1.5">
+                    <label className="block font-body text-[13px] font-medium text-[#0d1117] mb-1.5">
                       {t.contact.fields.weight}
                     </label>
                     <input
@@ -432,17 +445,17 @@ export const CtaAndContactSection: React.FC = () => {
                       value={form.weight}
                       onChange={(e) => setForm({ ...form, weight: e.target.value })}
                       placeholder="e.g. 500 KG or 18 MT"
-                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#242424] border border-white/10 text-[14.5px] text-white placeholder:text-white/40 focus:border-white/50 outline-none"
+                      className="w-full h-[46px] px-3.5 rounded-[10px] bg-white border border-[#dce1ea] text-[14.5px] text-[#0d1117] placeholder:text-[#9aa3b2] focus:border-[#2f63ff] outline-none"
                     />
                     {errors.weight && (
-                      <p className="mt-1 text-[12px] text-red-400 flex items-center gap-1">
+                      <p className="mt-1 text-[12px] text-red-700 flex items-center gap-1">
                         <WarningCircle className="w-3.5 h-3.5" /> {errors.weight}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <label className="block font-body text-[13px] text-white/90 mb-1.5">
+                    <label className="block font-body text-[13px] font-medium text-[#0d1117] mb-1.5">
                       {t.contact.fields.commodity}
                     </label>
                     <input
@@ -450,13 +463,13 @@ export const CtaAndContactSection: React.FC = () => {
                       value={form.commodity}
                       onChange={(e) => setForm({ ...form, commodity: e.target.value })}
                       placeholder="e.g. Pharma APIs / CNC Machinery"
-                      className="w-full h-[46px] px-4 rounded-[8px] bg-[#242424] border border-white/10 text-[14.5px] text-white placeholder:text-white/40 focus:border-white/50 outline-none"
+                      className="w-full h-[46px] px-3.5 rounded-[10px] bg-white border border-[#dce1ea] text-[14.5px] text-[#0d1117] placeholder:text-[#9aa3b2] focus:border-[#2f63ff] outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-body text-[13px] text-white/90 mb-1.5">
+                  <label className="block font-body text-[13px] font-medium text-[#0d1117] mb-1.5">
                     {t.contact.fields.notes}
                   </label>
                   <textarea
@@ -464,15 +477,15 @@ export const CtaAndContactSection: React.FC = () => {
                     value={form.notes}
                     onChange={(e) => setForm({ ...form, notes: e.target.value })}
                     placeholder="Urgent clearance timelines, CDSCO / BIS permits, or bonded handover details..."
-                    className="w-full px-4 py-3 rounded-[8px] bg-[#242424] border border-white/10 text-[14.5px] text-white placeholder:text-white/40 focus:border-white/50 outline-none resize-y"
+                    className="w-full px-3.5 py-2.5 rounded-[10px] bg-white border border-[#dce1ea] text-[14.5px] text-[#0d1117] placeholder:text-[#9aa3b2] focus:border-[#2f63ff] outline-none resize-y"
                   />
                 </div>
 
                 <div className="pt-1">
-                  <PillCTA
+                  <MeridianPillCTA
                     type="submit"
                     label={submitting ? 'Syncing to Customs Desk...' : t.contact.submitBtn}
-                    variant="light"
+                    variant="blue"
                     fullWidth
                     disabled={submitting}
                   />

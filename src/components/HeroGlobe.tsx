@@ -1,0 +1,731 @@
+import React, { useEffect, useRef, useState } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import * as topojson from 'topojson-client';
+import worldLand from 'world-atlas/land-50m.json';
+import { useApp } from '../context/AppContext';
+import { scrollToTarget } from '../lib/motion';
+import { MeridianPillCTA } from './MeridianPrimitives';
+
+gsap.registerPlugin(ScrollTrigger);
+
+interface GlobeCity {
+  code: string;
+  label: string;
+  lat: number;
+  lon: number;
+  shipmentId: string;
+  cargoNote: string;
+}
+
+const CORRIDOR_HUBS: GlobeCity[] = [
+  {
+    code: 'HYD',
+    label: 'HYDERABAD · RGIA',
+    lat: 17.385,
+    lon: 78.4867,
+    shipmentId: 'EWL-HYD-8492',
+    cargoNote: 'RGIA Air Cargo · ICD Sanathnagar & Thimmapur',
+  },
+  {
+    code: 'FRA',
+    label: 'FRANKFURT',
+    lat: 50.1109,
+    lon: 8.6821,
+    shipmentId: 'EWL-HYD-8492',
+    cargoNote: 'BOE-4920184 · Calibration Servers (640 KG)',
+  },
+  {
+    code: 'SZX',
+    label: 'SHENZHEN',
+    lat: 22.5431,
+    lon: 114.0579,
+    shipmentId: 'EWL-HYD-7319',
+    cargoNote: 'BOE-4889310 · 40ft HC CNC Dies (ICD SNF)',
+  },
+  {
+    code: 'JEA',
+    label: 'JEBEL ALI',
+    lat: 25.0112,
+    lon: 55.0612,
+    shipmentId: 'EWL-HYD-6841',
+    cargoNote: 'SB-7741092 · Export Cleared & Released',
+  },
+];
+
+const TRADE_ARCS: [number, number][] = [
+  [1, 0], // FRA -> HYD
+  [2, 0], // SZX -> HYD
+  [0, 3], // HYD -> JEA
+];
+
+function degToVec(latDeg: number, lonDeg: number): [number, number, number] {
+  const lat = (latDeg * Math.PI) / 180;
+  const lon = (lonDeg * Math.PI) / 180;
+  const cl = Math.cos(lat);
+  return [cl * Math.sin(lon), Math.sin(lat), cl * Math.cos(lon)];
+}
+
+function buildLandDots(targetSamples = 9200): { x: number; y: number; z: number }[] {
+  const w = 720;
+  const h = 360;
+  const offscreen = document.createElement('canvas');
+  offscreen.width = w;
+  offscreen.height = h;
+  const octx = offscreen.getContext('2d');
+  if (!octx) return [];
+
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const landGeo = topojson.feature(worldLand as any, (worldLand as any).objects.land) as any;
+
+  octx.fillStyle = '#000';
+  const drawRing = (ring: number[][]) => {
+    for (let i = 0; i < ring.length; i++) {
+      const [lon, lat] = ring[i];
+      const px = ((lon + 180) / 360) * w;
+      const py = ((90 - lat) / 180) * h;
+      if (i === 0) octx.moveTo(px, py);
+      else octx.lineTo(px, py);
+    }
+    octx.closePath();
+  };
+
+  const drawGeom = (geom: { type: string; coordinates: unknown }) => {
+    octx.beginPath();
+    if (geom.type === 'Polygon') {
+      const coords = geom.coordinates as number[][][];
+      coords.forEach(drawRing);
+    } else if (geom.type === 'MultiPolygon') {
+      const polys = geom.coordinates as number[][][][];
+      polys.forEach((poly) => poly.forEach(drawRing));
+    }
+    octx.fill('evenodd');
+  };
+
+  if (landGeo.type === 'FeatureCollection') {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    landGeo.features.forEach((f: any) => drawGeom(f.geometry));
+  } else if (landGeo.geometry) {
+    drawGeom(landGeo.geometry);
+  }
+
+  const pixels = octx.getImageData(0, 0, w, h).data;
+  const dots: { x: number; y: number; z: number }[] = [];
+  const goldenRatio = (1 + Math.sqrt(5)) / 2;
+
+  for (let i = 0; i < targetSamples; i++) {
+    const t = (i + 0.5) / targetSamples;
+    const phi = Math.acos(1 - 2 * t);
+    const theta = (2 * Math.PI * i) / goldenRatio;
+
+    const latRad = Math.PI / 2 - phi;
+    const lonRad = (((theta % (2 * Math.PI)) + Math.PI * 3) % (2 * Math.PI)) - Math.PI;
+    const latDeg = (latRad * 180) / Math.PI;
+    const lonDeg = (lonRad * 180) / Math.PI;
+
+    const px = Math.min(w - 1, Math.max(0, Math.floor(((lonDeg + 180) / 360) * w)));
+    const py = Math.min(h - 1, Math.max(0, Math.floor(((90 - latDeg) / 180) * h)));
+    const alpha = pixels[(py * w + px) * 4 + 3];
+    if (alpha > 100) {
+      const [x, y, z] = degToVec(latDeg, lonDeg);
+      dots.push({ x, y, z });
+    }
+  }
+  return dots;
+}
+
+export const HeroGlobe: React.FC = () => {
+  const { t, locale, setSelectedShipmentId } = useApp();
+  const wrapperRef = useRef<HTMLElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const copyInnerRef = useRef<HTMLDivElement>(null);
+  const stationsRef = useRef<HTMLDivElement>(null);
+  const globeStageRef = useRef<HTMLDivElement>(null);
+  const horizonRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [hoveredHub, setHoveredHub] = useState<GlobeCity | null>(null);
+
+  const dragRef = useRef({ active: false, lastX: 0, yawOffset: -1.16, velocity: 0 });
+  const scrollProgressRef = useRef(0);
+
+  // Staged GSAP entrance for Hero typography
+  useGSAP(
+    () => {
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+
+      tl.from('.hero-overline', { opacity: 0, y: 12, duration: 0.45 }, 0.05)
+        .fromTo(
+          '.hero-line',
+          { clipPath: 'inset(0 100% 0 0)', x: -18, opacity: 0.25 },
+          {
+            clipPath: 'inset(0 0% 0 0)',
+            x: 0,
+            opacity: 1,
+            duration: 0.72,
+            stagger: 0.11,
+            ease: 'steps(10)',
+          },
+          0.14
+        )
+        .from(
+          '.hero-lede, .hero-ctas, .hero-lane-pill',
+          { opacity: 0, y: 14, duration: 0.52, stagger: 0.07 },
+          0.44
+        );
+    },
+    { scope: wrapperRef, dependencies: [locale] }
+  );
+
+  // Authentic Freight Globe fixed Cobalt Horizon Curtain + stepped glitch exit syncing with Section 2 (#about)
+  useEffect(() => {
+    const updateHorizon = () => {
+      const wrapperEl = wrapperRef.current;
+      const stageEl = stageRef.current;
+      const horizonEl = horizonRef.current;
+      const copyInnerEl = copyInnerRef.current;
+      const stationsEl = stationsRef.current;
+      if (!wrapperEl || !stageEl || !horizonEl) return;
+
+      const vw = window.innerWidth;
+      const vh = window.innerHeight || 900;
+
+      if (vw < 1024) {
+        stageEl.style.visibility = 'visible';
+        horizonEl.style.display = 'none';
+        scrollProgressRef.current = 0;
+        if (copyInnerEl) {
+          copyInnerEl.style.transform = '';
+          copyInnerEl.style.opacity = '';
+        }
+        if (stationsEl) stationsEl.style.opacity = '';
+        wrapperEl.querySelectorAll<HTMLElement>('.hero-line').forEach((el) => {
+          el.style.clipPath = '';
+          el.style.transform = '';
+          el.style.textShadow = '';
+        });
+        return;
+      }
+
+      const wrapH = wrapperEl.offsetHeight;
+      const y = window.scrollY;
+      const e = (wrapH - y) / vh - 0.47;
+
+      // Hide fixed Hero stage completely once Section 2 owns the viewport
+      stageEl.style.visibility = e < -0.06 ? 'hidden' : 'visible';
+
+      const dimProgress = Math.max(0, Math.min(1, (0.98 - e) / 0.7));
+      scrollProgressRef.current = dimProgress;
+
+      // Stepped glitch wipe-out & upward drift on Hero copy as Cobalt Horizon passes through it
+      const k = Math.max(0, Math.min(1, (0.95 - e) / 0.44));
+      if (copyInnerEl) {
+        copyInnerEl.style.transform = k > 0.002 ? `translate3d(0, ${(-5.5 * k).toFixed(2)}vh, 0)` : '';
+        copyInnerEl.style.opacity = k > 0.002 ? String(Math.max(0, 1 - k * 1.05)) : '';
+      }
+      if (stationsEl) {
+        const stationOp = Math.max(0, Math.min(1, 1 - (0.9 - e) / 0.35));
+        stationsEl.style.opacity = stationOp < 0.995 ? String(stationOp) : '';
+      }
+
+      const lines = wrapperEl.querySelectorAll<HTMLElement>('.hero-line');
+      if (k <= 0.015) {
+        lines.forEach((line) => {
+          line.style.clipPath = '';
+          line.style.transform = '';
+          line.style.textShadow = '';
+        });
+      } else {
+        const stepIdx = Math.floor(k * 16);
+        lines.forEach((line, idx) => {
+          const clipR = Math.min(100, k * k * 100);
+          line.style.clipPath = `inset(0 ${clipR.toFixed(1)}% 0 0)`;
+          if (k < 0.92) {
+            const sign = (stepIdx + idx) % 2 === 0 ? 1 : -1;
+            const jitter = sign * Math.sin((stepIdx + 1) * (idx + 1.7)) * 12 * (1 - k);
+            line.style.transform = `translate3d(${jitter.toFixed(1)}px, 0, 0)`;
+            line.style.textShadow = `${(-sign * 3).toFixed(1)}px 0 rgba(47, 99, 255, ${(0.55 * (1 - k)).toFixed(2)}), ${(sign * 2).toFixed(1)}px 0 rgba(13, 17, 23, ${(0.35 * (1 - k)).toFixed(2)})`;
+          } else {
+            line.style.transform = '';
+            line.style.textShadow = '';
+          }
+        });
+      }
+
+      // Massive viewport-wide elliptical arch rising with pure #ffffff sheet below cobalt crest
+      if (e > 1.04) {
+        horizonEl.style.display = 'none';
+        return;
+      }
+
+      const edge = e > 0.12 ? e : -0.03 + 0.15 * Math.exp((e - 0.12) / 0.15);
+      const tFade = Math.max(0, Math.min(1, (-0.12 - e) / 0.4));
+      const easeFade = tFade < 0.5 ? 2 * tFade * tFade : 1 - Math.pow(-2 * tFade + 2, 2) / 2;
+      const op = 1 - easeFade;
+
+      if (op <= 0.002) {
+        horizonEl.style.display = 'none';
+        return;
+      }
+
+      const Rx = Math.max(0.75 * vw, 0.9 * vh);
+      const Ry = 0.72 * vh;
+      const centreY = edge * vh - Ry;
+
+      horizonEl.style.display = 'block';
+      horizonEl.style.opacity = op.toFixed(3);
+      horizonEl.style.background = `radial-gradient(${Rx.toFixed(1)}px ${Ry.toFixed(1)}px at 50% ${centreY.toFixed(1)}px, rgba(255,255,255,0) 0px, rgba(238,242,255,0) ${(0.985 * Rx).toFixed(1)}px, rgba(214,224,255,0.6) ${(1.0 * Rx).toFixed(1)}px, #9fb2ff ${(1.06 * Rx).toFixed(1)}px, #5a80ff ${(1.14 * Rx).toFixed(1)}px, #2f63ff ${(1.236 * Rx).toFixed(1)}px, #5a80ff ${(1.32 * Rx).toFixed(1)}px, #a9bcff ${(1.42 * Rx).toFixed(1)}px, #dfe6ff ${(1.53 * Rx).toFixed(1)}px, #ffffff ${(1.65 * Rx).toFixed(1)}px, #ffffff 4200px)`;
+    };
+
+    updateHorizon();
+    gsap.ticker.add(updateHorizon);
+    window.addEventListener('resize', updateHorizon, { passive: true });
+    return () => {
+      gsap.ticker.remove(updateHorizon);
+      window.removeEventListener('resize', updateHorizon);
+    };
+  }, [locale]);
+
+  // Upgraded High-Density 3D Globe with Graticule Lines, Moving Cargo Light Packets & Inertial Drag
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const landDots = buildLandDots(9200);
+    const cityVectors = CORRIDOR_HUBS.map((c) => ({ ...c, vec: degToVec(c.lat, c.lon) }));
+
+    // Subtle longitude/latitude graticule lines for navigational aerospace depth
+    const parallels = [-30, 0, 30, 60];
+    const meridians = [-120, -60, 0, 60, 120, 180];
+
+    const tiltX = (14 * Math.PI) / 180;
+    const cosTilt = Math.cos(tiltX);
+    const sinTilt = Math.sin(tiltX);
+
+    let raf = 0;
+    const startTime = performance.now();
+    const screenPins: { hub: GlobeCity; sx: number; sy: number; visible: boolean }[] = [];
+
+    const resize = () => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = parent.getBoundingClientRect();
+      canvas.width = Math.max(280, rect.width * dpr);
+      canvas.height = Math.max(280, rect.height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const project = (vx: number, vy: number, vz: number, yaw: number) => {
+      const cy = Math.cos(yaw);
+      const sy = Math.sin(yaw);
+      const x1 = vx * cy + vz * sy;
+      const z1 = -vx * sy + vz * cy;
+      const y2 = vy * cosTilt - z1 * sinTilt;
+      const z2 = vy * sinTilt + z1 * cosTilt;
+      return { x: x1, y: y2, z: z2 };
+    };
+
+    const render = (now: number) => {
+      const parent = canvas.parentElement;
+      if (!parent) return;
+      const width = parent.clientWidth;
+      const height = parent.clientHeight;
+      ctx.clearRect(0, 0, width, height);
+
+      if (!dragRef.current.active && Math.abs(dragRef.current.velocity) > 0.0001) {
+        dragRef.current.yawOffset += dragRef.current.velocity;
+        dragRef.current.velocity *= 0.94;
+      }
+
+      const elapsed = (now - startTime) / 1000;
+      const autoYaw = -(elapsed * 0.052);
+      const yaw = dragRef.current.yawOffset + autoYaw;
+
+      const isDesktop = window.innerWidth >= 1024;
+      const R = isDesktop
+        ? Math.min(width * 0.31, height * 0.46)
+        : Math.min(width * 0.42, height * 0.44);
+      const cx = isDesktop ? width * 0.76 : width * 0.5;
+      const cy = isDesktop ? height * 0.53 : height * 0.5;
+      const dim = isDesktop ? Math.max(0.28, 1 - scrollProgressRef.current * 0.72) : 1;
+
+      ctx.save();
+      ctx.globalAlpha = dim;
+
+      // Sphere cobalt atmosphere gradient + subtle outer limb scatter
+      const grad = ctx.createRadialGradient(
+        cx - R * 0.24,
+        cy - R * 0.18,
+        R * 0.12,
+        cx,
+        cy,
+        R * 1.06
+      );
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
+      grad.addColorStop(0.68, 'rgba(238, 242, 255, 0.94)');
+      grad.addColorStop(0.92, 'rgba(169, 188, 255, 0.52)');
+      grad.addColorStop(1, 'rgba(47, 99, 255, 0.1)');
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Delicate lat/lon orbital graticule wireframe
+      ctx.strokeStyle = 'rgba(47, 99, 255, 0.085)';
+      ctx.lineWidth = 0.85;
+      parallels.forEach((lat) => {
+        ctx.beginPath();
+        let active = false;
+        for (let lon = -180; lon <= 180; lon += 10) {
+          const [vx, vy, vz] = degToVec(lat, lon);
+          const p = project(vx, vy, vz, yaw);
+          if (p.z < 0) {
+            active = false;
+            continue;
+          }
+          const sx = cx + p.x * R;
+          const sy = cy - p.y * R;
+          if (!active) {
+            ctx.moveTo(sx, sy);
+            active = true;
+          } else {
+            ctx.lineTo(sx, sy);
+          }
+        }
+        ctx.stroke();
+      });
+
+      meridians.forEach((lon) => {
+        ctx.beginPath();
+        let active = false;
+        for (let lat = -85; lat <= 85; lat += 10) {
+          const [vx, vy, vz] = degToVec(lat, lon);
+          const p = project(vx, vy, vz, yaw);
+          if (p.z < 0) {
+            active = false;
+            continue;
+          }
+          const sx = cx + p.x * R;
+          const sy = cy - p.y * R;
+          if (!active) {
+            ctx.moveTo(sx, sy);
+            active = true;
+          } else {
+            ctx.lineTo(sx, sy);
+          }
+        }
+        ctx.stroke();
+      });
+
+      // Crisp sphere horizon rim
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.strokeStyle = 'rgba(47, 99, 255, 0.25)';
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+
+      // High-density land dots across 4 depth buckets
+      const buckets: { x: number; y: number; r: number }[][] = [[], [], [], []];
+      for (let i = 0; i < landDots.length; i++) {
+        const d = landDots[i];
+        const p = project(d.x, d.y, d.z, yaw);
+        if (p.z < -0.16) continue;
+        const bucketIdx = p.z > 0.62 ? 0 : p.z > 0.28 ? 1 : p.z > 0 ? 2 : 3;
+        const sx = cx + p.x * R;
+        const sy = cy - p.y * R;
+        const dotR = p.z > 0.58 ? 1.45 : p.z > 0.2 ? 1.2 : 0.95;
+        buckets[bucketIdx].push({ x: sx, y: sy, r: dotR });
+      }
+
+      const bucketColors = [
+        'rgba(13, 17, 23, 0.88)',
+        'rgba(13, 17, 23, 0.56)',
+        'rgba(47, 99, 255, 0.36)',
+        'rgba(47, 99, 255, 0.14)',
+      ];
+      buckets.forEach((pts, bi) => {
+        ctx.fillStyle = bucketColors[bi];
+        ctx.beginPath();
+        for (let j = 0; j < pts.length; j++) {
+          const pt = pts[j];
+          ctx.moveTo(pt.x + pt.r, pt.y);
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        }
+        ctx.fill();
+      });
+
+      // Great-circle trade arcs + live animated cargo light pulses travelling toward Hyderabad
+      const arcProgress = Math.min(1, elapsed / 1.15);
+      TRADE_ARCS.forEach(([fromIdx, toIdx], idx) => {
+        const a = cityVectors[fromIdx].vec;
+        const b = cityVectors[toIdx].vec;
+        const steps = 48;
+        const maxStep = Math.floor(steps * arcProgress);
+        if (maxStep < 2) return;
+
+        ctx.beginPath();
+        let drawing = false;
+        for (let s = 0; s <= maxStep; s++) {
+          const tStep = s / steps;
+          const lx = a[0] * (1 - tStep) + b[0] * tStep;
+          const ly = a[1] * (1 - tStep) + b[1] * tStep;
+          const lz = a[2] * (1 - tStep) + b[2] * tStep;
+          const len = Math.hypot(lx, ly, lz) || 1;
+          const loft = 1 + Math.sin(tStep * Math.PI) * 0.15;
+          const p = project((lx / len) * loft, (ly / len) * loft, (lz / len) * loft, yaw);
+          if (p.z < -0.08) {
+            drawing = false;
+            continue;
+          }
+          const sx = cx + p.x * R;
+          const sy = cy - p.y * R;
+          if (!drawing) {
+            ctx.moveTo(sx, sy);
+            drawing = true;
+          } else {
+            ctx.lineTo(sx, sy);
+          }
+        }
+        ctx.strokeStyle = idx === 2 ? 'rgba(47, 99, 255, 0.65)' : 'rgba(47, 99, 255, 0.92)';
+        ctx.lineWidth = idx === 0 ? 1.9 : 1.5;
+        ctx.stroke();
+
+        // Moving cargo transit light packet along each arc
+        if (arcProgress > 0.95) {
+          const phase = (elapsed * 0.38 + idx * 0.33) % 1;
+          const lx = a[0] * (1 - phase) + b[0] * phase;
+          const ly = a[1] * (1 - phase) + b[1] * phase;
+          const lz = a[2] * (1 - phase) + b[2] * phase;
+          const len = Math.hypot(lx, ly, lz) || 1;
+          const loft = 1 + Math.sin(phase * Math.PI) * 0.15;
+          const pkt = project((lx / len) * loft, (ly / len) * loft, (lz / len) * loft, yaw);
+          if (pkt.z > 0) {
+            const px = cx + pkt.x * R;
+            const py = cy - pkt.y * R;
+            ctx.beginPath();
+            ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = '#2f63ff';
+            ctx.stroke();
+          }
+        }
+      });
+
+      // Port Pins & Labels
+      screenPins.length = 0;
+      cityVectors.forEach((hub) => {
+        const p = project(hub.vec[0], hub.vec[1], hub.vec[2], yaw);
+        const visible = p.z > 0.02;
+        const sx = cx + p.x * R;
+        const sy = cy - p.y * R;
+        screenPins.push({ hub, sx, sy, visible });
+
+        if (!visible) return;
+        const isHyd = hub.code === 'HYD';
+
+        if (isHyd) {
+          const pulseA = (elapsed % 2.2) / 2.2;
+          const pulseB = ((elapsed + 1.1) % 2.2) / 2.2;
+          [pulseA, pulseB].forEach((pv) => {
+            ctx.beginPath();
+            ctx.arc(sx, sy, 5 + pv * 18, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(47, 99, 255, ${(1 - pv) * 0.48})`;
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          });
+        }
+
+        ctx.beginPath();
+        ctx.arc(sx, sy, isHyd ? 5.2 : 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = isHyd ? '#2f63ff' : '#0d1117';
+        ctx.fill();
+        ctx.lineWidth = 1.6;
+        ctx.strokeStyle = '#ffffff';
+        ctx.stroke();
+
+        const nearRightEdge = sx > width - 135;
+        ctx.font = `500 ${isDesktop ? 11.5 : 9.5}px "JetBrains Mono", monospace`;
+        ctx.fillStyle = isHyd ? '#2f63ff' : '#0d1117';
+        ctx.textAlign = nearRightEdge ? 'right' : 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(hub.label, nearRightEdge ? sx - 9 : sx + 9, sy - 1);
+      });
+
+      ctx.restore();
+      raf = requestAnimationFrame(render);
+    };
+
+    raf = requestAnimationFrame(render);
+
+    const onPointerDown = (e: PointerEvent) => {
+      dragRef.current.active = true;
+      dragRef.current.lastX = e.clientX;
+      dragRef.current.velocity = 0;
+      canvas.setPointerCapture(e.pointerId);
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+
+      if (dragRef.current.active) {
+        const dx = e.clientX - dragRef.current.lastX;
+        dragRef.current.lastX = e.clientX;
+        const step = dx * 0.0055;
+        dragRef.current.yawOffset += step;
+        dragRef.current.velocity = step;
+      }
+
+      const hit = screenPins.find(
+        (sp) => sp.visible && Math.hypot(sp.sx - mx, sp.sy - my) < 28
+      );
+      setHoveredHub(hit ? hit.hub : null);
+      canvas.style.cursor = dragRef.current.active
+        ? 'grabbing'
+        : hit
+          ? 'pointer'
+          : 'grab';
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+      if (dragRef.current.active) {
+        dragRef.current.active = false;
+        try {
+          canvas.releasePointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
+      }
+    };
+
+    const onClick = (e: MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
+      const hit = screenPins.find(
+        (sp) => sp.visible && Math.hypot(sp.sx - mx, sp.sy - my) < 28
+      );
+      if (hit) {
+        setSelectedShipmentId(hit.hub.shipmentId);
+        scrollToTarget('#operations', -72);
+      }
+    };
+
+    canvas.addEventListener('pointerdown', onPointerDown);
+    canvas.addEventListener('pointermove', onPointerMove);
+    canvas.addEventListener('pointerup', onPointerUp);
+    canvas.addEventListener('pointercancel', onPointerUp);
+    canvas.addEventListener('click', onClick);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener('resize', resize);
+      canvas.removeEventListener('pointerdown', onPointerDown);
+      canvas.removeEventListener('pointermove', onPointerMove);
+      canvas.removeEventListener('pointerup', onPointerUp);
+      canvas.removeEventListener('pointercancel', onPointerUp);
+      canvas.removeEventListener('click', onClick);
+    };
+  }, [setSelectedShipmentId]);
+
+  return (
+    <section
+      ref={wrapperRef}
+      id="hero"
+      className="relative w-full lg:h-[168vh] bg-white"
+    >
+      {/* Fixed 100vh Stage on Desktop -> Hidden once Section 2 (#about) owns viewport */}
+      <div
+        ref={stageRef}
+        className="lg:fixed lg:inset-0 lg:z-[1] w-full lg:h-screen bg-white overflow-hidden"
+      >
+        {/* Enlarged, Vertically Centered Flagship Copy Column */}
+        <div className="relative z-20 max-w-[1440px] mx-auto lg:h-full px-5 sm:px-10 pt-24 sm:pt-28 pb-8 flex flex-col justify-between lg:pointer-events-none">
+          <div
+            ref={copyInnerRef}
+            className="my-auto max-w-[780px] pointer-events-auto py-4 lg:py-0 will-change-transform"
+          >
+            <p className="hero-overline font-mono-tech text-[12px] sm:text-[13px] font-semibold tracking-[0.1em] uppercase text-[#2f63ff] mb-4">
+              {t.hero.overline}
+            </p>
+
+            <h1 className="font-monument text-[58px] sm:text-[84px] lg:text-[108px] xl:text-[118px] leading-[0.94] text-[#0d1117] uppercase mb-6">
+              {t.hero.globeHeadline.map((line, idx) => (
+                <span key={`${idx}-${line}`} className="hero-line block overflow-hidden">
+                  {line}
+                </span>
+              ))}
+            </h1>
+
+            <p className="hero-lede font-body text-[16px] sm:text-[18.5px] leading-[1.56] text-[#4c5565] max-w-[520px] mb-8">
+              {t.hero.globeSubtitle}
+            </p>
+
+            <div className="hero-ctas flex flex-wrap items-center gap-3.5">
+              <MeridianPillCTA
+                label={t.hero.primaryCta}
+                variant="blue"
+                onClick={() => scrollToTarget('#contact', -72)}
+              />
+              <MeridianPillCTA
+                label={t.hero.secondaryCta}
+                variant="outline-blue"
+                onClick={() => scrollToTarget('#operations', -72)}
+              />
+            </div>
+          </div>
+
+          {/* Bottom Station Focus Strip */}
+          <div
+            ref={stationsRef}
+            className="hero-lane-pill flex flex-wrap items-center justify-between gap-4 pointer-events-auto pt-3"
+          >
+            <div className="inline-flex flex-wrap items-center gap-x-6 gap-y-1.5 font-mono-tech text-[11px] tracking-[0.06em] text-[#4c5565]">
+              <span className="inline-flex items-center gap-2 text-[#0d1117]">
+                <span className="w-2 h-2 rounded-full bg-[#2f63ff]" />
+                RGIA AIR CARGO (HYD)
+              </span>
+              <span>ICD SANATHNAGAR</span>
+              <span>ICD THIMMAPUR</span>
+            </div>
+
+            {hoveredHub && (
+              <div className="hidden lg:inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#0d1117] text-white font-mono-tech text-[11px] shadow-md">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                <span>{hoveredHub.cargoNote}</span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Interactive 3D Globe Stage */}
+        <div
+          ref={globeStageRef}
+          className="relative w-full h-[320px] sm:h-[380px] lg:absolute lg:inset-0 lg:h-full z-10"
+        >
+          <canvas
+            ref={canvasRef}
+            aria-label="Interactive 3D customs route globe centered on Hyderabad RGIA and ICD corridors"
+            className="w-full h-full touch-pan-y block"
+          />
+        </div>
+      </div>
+
+      {/* Fixed Cobalt Horizon Arch Curtain (z-[2] above Fixed Hero z-[1], below Section 2 z-[3]) */}
+      <div
+        ref={horizonRef}
+        aria-hidden="true"
+        className="pointer-events-none hidden lg:block fixed inset-0 z-[2]"
+        style={{ display: 'none' }}
+      />
+    </section>
+  );
+};

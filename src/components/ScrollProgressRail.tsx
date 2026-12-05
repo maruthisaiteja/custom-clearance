@@ -1,19 +1,45 @@
-import React from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
+gsap.registerPlugin(ScrollTrigger);
+
+/**
+ * Precision 2px sovereign maritime-blue progress rail driven cleanly by GSAP ScrollTrigger.
+ */
 export const ScrollProgressRail: React.FC = () => {
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 32,
-    restDelta: 0.001,
-  });
+  const barRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!barRef.current) return;
+
+    const anim = gsap.to(barRef.current, {
+      scaleX: 1,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: document.documentElement,
+        start: 'top top',
+        end: 'bottom bottom',
+        scrub: true,
+      },
+    });
+
+    return () => {
+      anim.scrollTrigger?.kill();
+      anim.kill();
+    };
+  }, []);
 
   return (
-    <motion.div
+    <div
+      className="fixed top-0 inset-x-0 z-50 h-[2px] pointer-events-none bg-transparent"
       aria-hidden="true"
-      style={{ scaleX }}
-      className="fixed top-0 inset-x-0 h-[2.5px] bg-[#191818] dark:bg-white origin-left z-50 pointer-events-none mix-blend-difference"
-    />
+    >
+      <div
+        ref={barRef}
+        className="h-full w-full bg-[#1e56f0] origin-left"
+        style={{ transform: 'scaleX(0)' }}
+      />
+    </div>
   );
 };

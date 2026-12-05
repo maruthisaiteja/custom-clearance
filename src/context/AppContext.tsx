@@ -59,6 +59,8 @@ interface AppContextValue {
   setActiveOverlay: (overlay: ActiveOverlay) => void;
   preselectedOfficer: string;
   setPreselectedOfficer: (name: string) => void;
+  estimatorSectorId: string;
+  setEstimatorSectorId: (id: string) => void;
   quoteDraft: QuoteDraft | null;
   setQuoteDraft: (draft: QuoteDraft | null) => void;
   toast: ToastMessage | null;
@@ -119,6 +121,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
   const [activeOverlay, setActiveOverlay] = useState<ActiveOverlay>('none');
   const [preselectedOfficer, setPreselectedOfficer] = useState<string>('');
+  const [estimatorSectorId, setEstimatorSectorId] = useState<string>('electronics');
   const [quoteDraft, setQuoteDraft] = useState<QuoteDraft | null>(null);
   const [toast, setToast] = useState<ToastMessage | null>(null);
 
@@ -413,6 +416,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setActiveOverlay,
         preselectedOfficer,
         setPreselectedOfficer,
+        estimatorSectorId,
+        setEstimatorSectorId,
         quoteDraft,
         setQuoteDraft,
         toast,

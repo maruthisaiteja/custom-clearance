@@ -12,7 +12,8 @@ import {
   X,
 } from '@phosphor-icons/react';
 import { useApp } from '../context/AppContext';
-import { BrandMark, CONSULT_EASE } from './ConsultPrimitives';
+import { scrollToTarget, setSmoothScrollPaused } from '../lib/motion';
+import { BrandMark, MERIDIAN_EASE } from './MeridianPrimitives';
 
 type PortalTab = 'overview' | 'shipments' | 'documents' | 'profile' | 'crm';
 
@@ -38,17 +39,21 @@ export const ClientPortalOverlay: React.FC = () => {
   const [authCompany, setAuthCompany] = useState('');
   const [authPassword, setAuthPassword] = useState('');
   const [authError, setAuthError] = useState('');
-
-  // Profile editor local state
   const [profileForm, setProfileForm] = useState(clientProfile);
 
   useEffect(() => {
-    if (activeOverlay === 'none') return;
+    const isOpen = activeOverlay !== 'none';
+    setSmoothScrollPaused(isOpen);
+    if (!isOpen) return;
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setActiveOverlay('none');
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      setSmoothScrollPaused(false);
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [activeOverlay, setActiveOverlay]);
 
   if (activeOverlay === 'none') return null;
@@ -58,15 +63,18 @@ export const ClientPortalOverlay: React.FC = () => {
   if (activeOverlay === 'privacy' || activeOverlay === 'terms') {
     const isPrivacy = activeOverlay === 'privacy';
     return (
-      <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4">
+      <div
+        data-lenis-prevent
+        className="fixed inset-0 z-50 bg-[#0b0e14]/75 backdrop-blur-sm flex items-center justify-center p-4"
+      >
         <motion.div
-          initial={{ opacity: 0, y: 16 }}
+          initial={{ opacity: 0, y: 14 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3, ease: CONSULT_EASE }}
-          className="w-full max-w-[680px] rounded-[20px] bg-white text-[#191818] p-7 sm:p-9 shadow-2xl space-y-5"
+          transition={{ duration: 0.28, ease: MERIDIAN_EASE }}
+          className="w-full max-w-[660px] rounded-[16px] bg-white text-[#0d1117] border border-[#dce1ea] p-7 sm:p-9 shadow-2xl space-y-5"
         >
-          <div className="flex items-center justify-between border-b border-[#eceae5] pb-4">
-            <h2 className="font-display text-[26px] font-medium tracking-[-0.04em]">
+          <div className="flex items-center justify-between border-b border-[#dce1ea] pb-4">
+            <h2 className="font-display text-[22px] sm:text-[25px] font-semibold">
               {isPrivacy
                 ? 'Privacy & Customs Data Protection Policy'
                 : 'Customs Clearance Terms of Service'}
@@ -75,12 +83,12 @@ export const ClientPortalOverlay: React.FC = () => {
               type="button"
               onClick={handleClose}
               aria-label="Close legal dialog"
-              className="w-9 h-9 rounded-full bg-[#fbfaf9] border border-[#e5e3de] flex items-center justify-center cursor-pointer"
+              className="w-9 h-9 rounded-full bg-[#f4f5f7] border border-[#dce1ea] flex items-center justify-center cursor-pointer hover:border-[#1e56f0]"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
-          <div className="font-body text-[14.5px] leading-[1.68] text-[#5c5b5a] space-y-3">
+          <div className="font-body text-[14.5px] leading-[1.68] text-[#4c5565] space-y-3">
             {isPrivacy ? (
               <>
                 <p>
@@ -134,26 +142,29 @@ export const ClientPortalOverlay: React.FC = () => {
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-2 sm:p-6">
+      <div
+        data-lenis-prevent
+        className="fixed inset-0 z-50 bg-[#0b0e14]/78 backdrop-blur-md flex items-center justify-center p-2 sm:p-6"
+      >
         <motion.div
-          initial={{ opacity: 0, scale: 0.98, y: 16 }}
+          initial={{ opacity: 0, scale: 0.98, y: 14 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
-          exit={{ opacity: 0, scale: 0.98, y: 12 }}
-          transition={{ duration: 0.32, ease: CONSULT_EASE }}
+          exit={{ opacity: 0, scale: 0.98, y: 10 }}
+          transition={{ duration: 0.28, ease: MERIDIAN_EASE }}
           role="dialog"
           aria-modal="true"
           aria-label={t.portal.title}
-          className="w-full max-w-[1160px] max-h-[92vh] rounded-[22px] bg-[#fbfaf9] text-[#191818] border border-white/20 shadow-2xl overflow-hidden flex flex-col"
+          className="w-full max-w-[1160px] max-h-[92vh] rounded-[18px] bg-[#f4f5f7] text-[#0d1117] border border-white/15 shadow-2xl overflow-hidden flex flex-col"
         >
           {/* Portal Header Bar */}
-          <div className="bg-[#191818] text-white px-6 py-4 flex items-center justify-between gap-4 shrink-0">
+          <div className="bg-[#0b0e14] text-white px-6 py-4 flex items-center justify-between gap-4 shrink-0 border-b border-white/10">
             <div className="flex items-center gap-3">
               <BrandMark className="w-6 h-6 text-white" />
               <div>
-                <h2 className="font-display text-[18px] font-medium tracking-[-0.03em]">
+                <h2 className="font-display text-[17px] font-semibold text-white">
                   {t.portal.title}
                 </h2>
-                <p className="font-body text-[12px] text-white/65">
+                <p className="font-mono-tech text-[11px] text-[#78a2ff]">
                   EasyWay Hyderabad CHA · Zoho CRM Connected
                 </p>
               </div>
@@ -164,9 +175,9 @@ export const ClientPortalOverlay: React.FC = () => {
                 <button
                   type="button"
                   onClick={logout}
-                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white/10 hover:bg-white/20 text-[12.5px] font-medium text-white cursor-pointer"
+                  className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full bg-white/10 hover:bg-white/20 font-mono-tech text-[11px] uppercase text-white cursor-pointer"
                 >
-                  <SignOut className="w-4 h-4" />
+                  <SignOut className="w-3.5 h-3.5" />
                   <span>{t.portal.signOut}</span>
                 </button>
               )}
@@ -174,7 +185,7 @@ export const ClientPortalOverlay: React.FC = () => {
                 type="button"
                 onClick={handleClose}
                 aria-label="Close client portal"
-                className="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white cursor-pointer"
+                className="w-9 h-9 rounded-full bg-white/10 hover:bg-[#1e56f0] flex items-center justify-center text-white cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -182,75 +193,83 @@ export const ClientPortalOverlay: React.FC = () => {
           </div>
 
           {/* Portal Content */}
-          <div className="flex-1 overflow-y-auto p-6 sm:p-8">
+          <div className="flex-1 overflow-y-auto p-6 sm:p-8" data-lenis-prevent>
             {!isAuthenticated ? (
-              <div className="max-w-[520px] mx-auto py-6 space-y-6">
+              <div className="max-w-[500px] mx-auto py-4 space-y-6">
                 <div className="text-center space-y-2">
-                  <div className="w-12 h-12 rounded-full bg-[#191818] text-white mx-auto flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-full bg-[#1e56f0] text-white mx-auto flex items-center justify-center">
                     <Lock className="w-5 h-5" />
                   </div>
-                  <h3 className="font-display text-[28px] font-medium tracking-[-0.04em]">
+                  <h3 className="font-display text-[25px] font-semibold text-[#0d1117]">
                     {t.portal.signInTitle}
                   </h3>
-                  <p className="font-body text-[14.5px] text-[#5c5b5a]">
+                  <p className="font-body text-[14px] text-[#4c5565]">
                     Manage IEC/GSTIN compliance profiles, view Bill of Entry milestones, and access encrypted documents.
                   </p>
                 </div>
 
-                {/* Quick 1-click Demo Login */}
                 <button
                   type="button"
                   onClick={() => {
                     loginDemo();
                     setProfileForm(clientProfile);
                   }}
-                  className="w-full h-[50px] rounded-full bg-[#191818] text-white font-medium text-[14.5px] flex items-center justify-center gap-2 hover:bg-[#2c2b2b] transition-colors cursor-pointer"
+                  className="w-full h-[48px] rounded-full bg-[#1e56f0] hover:bg-[#1344cc] text-white font-mono-tech text-[12px] uppercase tracking-[0.04em] font-medium flex items-center justify-center gap-2 transition-colors cursor-pointer"
                 >
                   <ShieldCheck className="w-5 h-5" weight="fill" />
                   <span>{t.portal.demoBtn}</span>
                 </button>
 
-                <div className="relative flex items-center justify-center text-[12px] text-[#5c5b5a]">
-                  <span className="h-[1px] flex-1 bg-[#e5e3de]" />
-                  <span className="px-3">OR SIGN IN WITH BUSINESS CREDENTIALS</span>
-                  <span className="h-[1px] flex-1 bg-[#e5e3de]" />
+                <div className="relative flex items-center justify-center font-mono-tech text-[11px] text-[#687385]">
+                  <span className="h-[1px] flex-1 bg-[#dce1ea]" />
+                  <span className="px-3">OR BUSINESS SIGN IN</span>
+                  <span className="h-[1px] flex-1 bg-[#dce1ea]" />
                 </div>
 
-                <form onSubmit={handleAuthSubmit} className="bg-white rounded-[16px] border border-[#e6e4df] p-6 space-y-4">
+                <form
+                  onSubmit={handleAuthSubmit}
+                  className="bg-white rounded-[14px] border border-[#dce1ea] p-6 space-y-4"
+                >
                   <div>
-                    <label className="block text-[13px] font-medium mb-1">Company Name</label>
+                    <label className="block font-body text-[12.5px] font-medium mb-1">
+                      Company Name
+                    </label>
                     <input
                       type="text"
                       value={authCompany}
                       onChange={(e) => setAuthCompany(e.target.value)}
                       placeholder="Optional for existing clients"
-                      className="w-full h-[44px] px-3.5 rounded-[10px] bg-[#fbfaf9] border border-[#e3e1dc] text-[14px]"
+                      className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#f4f5f7] border border-[#dce1ea] text-[14px] outline-none focus:border-[#1e56f0]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[13px] font-medium mb-1">Business Email *</label>
+                    <label className="block font-body text-[12.5px] font-medium mb-1">
+                      Business Email *
+                    </label>
                     <input
                       type="email"
                       value={authEmail}
                       onChange={(e) => setAuthEmail(e.target.value)}
                       placeholder="imports@company.in"
-                      className="w-full h-[44px] px-3.5 rounded-[10px] bg-[#fbfaf9] border border-[#e3e1dc] text-[14px]"
+                      className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#f4f5f7] border border-[#dce1ea] text-[14px] outline-none focus:border-[#1e56f0]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[13px] font-medium mb-1">Password *</label>
+                    <label className="block font-body text-[12.5px] font-medium mb-1">
+                      Password *
+                    </label>
                     <input
                       type="password"
                       value={authPassword}
                       onChange={(e) => setAuthPassword(e.target.value)}
                       placeholder="Minimum 6 characters"
-                      className="w-full h-[44px] px-3.5 rounded-[10px] bg-[#fbfaf9] border border-[#e3e1dc] text-[14px]"
+                      className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#f4f5f7] border border-[#dce1ea] text-[14px] outline-none focus:border-[#1e56f0]"
                     />
                   </div>
                   {authError && <p className="text-[12.5px] text-red-700">{authError}</p>}
                   <button
                     type="submit"
-                    className="w-full h-[46px] rounded-full border border-[#191818] text-[#191818] hover:bg-[#191818] hover:text-white font-medium text-[14.5px] transition-colors cursor-pointer"
+                    className="w-full h-[44px] rounded-full border border-[#0d1117] text-[#0d1117] hover:bg-[#0d1117] hover:text-white font-mono-tech text-[11.5px] uppercase tracking-[0.05em] font-medium transition-colors cursor-pointer"
                   >
                     Access Client Workspace
                   </button>
@@ -258,29 +277,27 @@ export const ClientPortalOverlay: React.FC = () => {
               </div>
             ) : (
               <div className="space-y-6">
-                {/* Authenticated Header Summary */}
-                <div className="bg-white rounded-[16px] border border-[#e6e4df] p-5 flex flex-wrap items-center justify-between gap-4">
+                <div className="bg-white rounded-[14px] border border-[#dce1ea] p-5 flex flex-wrap items-center justify-between gap-4">
                   <div className="flex items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-full bg-[#191818] text-white flex items-center justify-center font-display font-semibold">
+                    <div className="w-11 h-11 rounded-full bg-[#1e56f0] text-white flex items-center justify-center font-mono-tech font-semibold">
                       {clientProfile.companyName.slice(0, 2).toUpperCase()}
                     </div>
                     <div>
-                      <h3 className="font-display text-[20px] font-medium text-[#191818]">
+                      <h3 className="font-display text-[19px] font-semibold text-[#0d1117]">
                         {clientProfile.companyName}
                       </h3>
-                      <p className="font-body text-[13px] text-[#5c5b5a]">
-                        IEC: <span className="tabular-nums font-medium text-[#191818]">{clientProfile.iecCode}</span> · GSTIN:{' '}
-                        <span className="tabular-nums font-medium text-[#191818]">{clientProfile.gstin}</span> ·{' '}
+                      <p className="font-mono-tech text-[11.5px] text-[#4c5565]">
+                        IEC: <span className="text-[#0d1117] font-medium">{clientProfile.iecCode}</span> · GSTIN:{' '}
+                        <span className="text-[#0d1117] font-medium">{clientProfile.gstin}</span> ·{' '}
                         {clientProfile.preferredStation}
                       </p>
                     </div>
                   </div>
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[12.5px] font-medium">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 font-mono-tech text-[11px] font-medium">
                     <CheckCircle className="w-4 h-4" weight="fill" /> KYC & 2FA Active
                   </span>
                 </div>
 
-                {/* Portal Sub-navigation */}
                 <div className="flex flex-wrap gap-2">
                   {(
                     [
@@ -297,10 +314,10 @@ export const ClientPortalOverlay: React.FC = () => {
                         key={item.key}
                         type="button"
                         onClick={() => setTab(item.key)}
-                        className={`inline-flex items-center gap-2 h-10 px-4 rounded-full text-[13.5px] font-medium transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-2 h-10 px-4 rounded-full font-mono-tech text-[11.5px] uppercase tracking-[0.04em] transition-colors cursor-pointer ${
                           tab === item.key
-                            ? 'bg-[#191818] text-white'
-                            : 'bg-white border border-[#e5e3de] text-[#5c5b5a] hover:text-[#191818]'
+                            ? 'bg-[#1e56f0] text-white'
+                            : 'bg-white border border-[#dce1ea] text-[#4c5565] hover:text-[#0d1117]'
                         }`}
                       >
                         <Icon className="w-4 h-4" />
@@ -310,24 +327,29 @@ export const ClientPortalOverlay: React.FC = () => {
                   })}
                 </div>
 
-                {/* Portal Views */}
                 {tab === 'overview' && (
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div className="bg-white rounded-[14px] border border-[#e6e4df] p-5">
-                      <p className="text-[13px] text-[#5c5b5a]">Active Hyderabad Clearances</p>
-                      <p className="font-display text-[38px] font-medium tabular-nums mt-2">
+                    <div className="bg-white rounded-[12px] border border-[#dce1ea] p-5">
+                      <p className="font-mono-tech text-[11px] uppercase text-[#687385]">
+                        Active Hyderabad Clearances
+                      </p>
+                      <p className="font-monument text-[42px] text-[#1e56f0] mt-2">
                         {shipments.filter((s) => s.status !== 'Cleared & Released').length}
                       </p>
                     </div>
-                    <div className="bg-white rounded-[14px] border border-[#e6e4df] p-5">
-                      <p className="text-[13px] text-[#5c5b5a]">SHA-256 Vault Documents</p>
-                      <p className="font-display text-[38px] font-medium tabular-nums mt-2">
+                    <div className="bg-white rounded-[12px] border border-[#dce1ea] p-5">
+                      <p className="font-mono-tech text-[11px] uppercase text-[#687385]">
+                        SHA-256 Vault Documents
+                      </p>
+                      <p className="font-monument text-[42px] text-[#0d1117] mt-2">
                         {documents.length}
                       </p>
                     </div>
-                    <div className="bg-white rounded-[14px] border border-[#e6e4df] p-5">
-                      <p className="text-[13px] text-[#5c5b5a]">CRM Sync Events Recorded</p>
-                      <p className="font-display text-[38px] font-medium tabular-nums mt-2">
+                    <div className="bg-white rounded-[12px] border border-[#dce1ea] p-5">
+                      <p className="font-mono-tech text-[11px] uppercase text-[#687385]">
+                        CRM Sync Events Recorded
+                      </p>
+                      <p className="font-monument text-[42px] text-[#0d1117] mt-2">
                         {crmEvents.length}
                       </p>
                     </div>
@@ -339,13 +361,13 @@ export const ClientPortalOverlay: React.FC = () => {
                     {shipments.map((s) => (
                       <div
                         key={s.id}
-                        className="bg-white rounded-[14px] border border-[#e6e4df] p-4 flex flex-wrap items-center justify-between gap-4"
+                        className="bg-white rounded-[12px] border border-[#dce1ea] p-4 flex flex-wrap items-center justify-between gap-4"
                       >
                         <div>
-                          <p className="font-display text-[17px] font-medium">
+                          <p className="font-display text-[16px] font-semibold">
                             {s.id} · {s.commodity}
                           </p>
-                          <p className="text-[13px] text-[#5c5b5a]">
+                          <p className="font-mono-tech text-[11.5px] text-[#4c5565] mt-0.5">
                             {s.billOfEntryOrShipping} · {s.station} · {s.etaRelease}
                           </p>
                         </div>
@@ -354,9 +376,9 @@ export const ClientPortalOverlay: React.FC = () => {
                           onClick={() => {
                             setSelectedShipmentId(s.id);
                             handleClose();
-                            document.querySelector('#operations')?.scrollIntoView({ behavior: 'smooth' });
+                            window.setTimeout(() => scrollToTarget('#operations', -72), 100);
                           }}
-                          className="h-9 px-4 rounded-full bg-[#191818] text-white text-[13px] font-medium cursor-pointer"
+                          className="h-9 px-4 rounded-full bg-[#1e56f0] text-white font-mono-tech text-[11px] uppercase cursor-pointer"
                         >
                           Open Live Tracker
                         </button>
@@ -370,15 +392,15 @@ export const ClientPortalOverlay: React.FC = () => {
                     {documents.map((doc) => (
                       <div
                         key={doc.id}
-                        className="bg-white rounded-[14px] border border-[#e6e4df] p-4 flex flex-wrap items-center justify-between gap-4"
+                        className="bg-white rounded-[12px] border border-[#dce1ea] p-4 flex flex-wrap items-center justify-between gap-4"
                       >
                         <div>
-                          <p className="font-display text-[16px] font-medium">{doc.fileName}</p>
-                          <p className="text-[12.5px] text-[#5c5b5a]">
-                            {doc.category} · Ref {doc.shipmentId} · SHA-256: {doc.sha256}
+                          <p className="font-display text-[15px] font-semibold">{doc.fileName}</p>
+                          <p className="font-mono-tech text-[11px] text-[#4c5565]">
+                            {doc.category} · {doc.shipmentId} · SHA-256: {doc.sha256}
                           </p>
                         </div>
-                        <span className="text-[12px] px-3 py-1 rounded-full bg-[#fbfaf9] border border-[#e5e3de]">
+                        <span className="font-mono-tech text-[11px] px-3 py-1 rounded-full bg-[#f4f5f7] border border-[#dce1ea]">
                           {doc.verificationState}
                         </span>
                       </div>
@@ -392,65 +414,77 @@ export const ClientPortalOverlay: React.FC = () => {
                       e.preventDefault();
                       updateClientProfile(profileForm);
                     }}
-                    className="bg-white rounded-[16px] border border-[#e6e4df] p-6 grid grid-cols-1 sm:grid-cols-2 gap-4"
+                    className="bg-white rounded-[14px] border border-[#dce1ea] p-6 grid grid-cols-1 sm:grid-cols-2 gap-4"
                   >
                     <div>
-                      <label className="block text-[13px] font-medium mb-1">Company Legal Name</label>
+                      <label className="block font-body text-[12.5px] font-medium mb-1">
+                        Company Legal Name
+                      </label>
                       <input
                         type="text"
                         value={profileForm.companyName}
                         onChange={(e) =>
                           setProfileForm({ ...profileForm, companyName: e.target.value })
                         }
-                        className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#fbfaf9] border border-[#e3e1dc] text-[14px]"
+                        className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#f4f5f7] border border-[#dce1ea] text-[14px]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[13px] font-medium mb-1">Authorized Signatory</label>
+                      <label className="block font-body text-[12.5px] font-medium mb-1">
+                        Authorized Signatory
+                      </label>
                       <input
                         type="text"
                         value={profileForm.contactName}
                         onChange={(e) =>
                           setProfileForm({ ...profileForm, contactName: e.target.value })
                         }
-                        className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#fbfaf9] border border-[#e3e1dc] text-[14px]"
+                        className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#f4f5f7] border border-[#dce1ea] text-[14px]"
                       />
                     </div>
                     <div>
-                      <label className="block text-[13px] font-medium mb-1">Importer-Exporter Code (IEC)</label>
+                      <label className="block font-body text-[12.5px] font-medium mb-1">
+                        Importer-Exporter Code (IEC)
+                      </label>
                       <input
                         type="text"
                         value={profileForm.iecCode}
                         onChange={(e) =>
                           setProfileForm({ ...profileForm, iecCode: e.target.value })
                         }
-                        className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#fbfaf9] border border-[#e3e1dc] text-[14px] tabular-nums"
+                        className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#f4f5f7] border border-[#dce1ea] text-[14px] tabular-nums"
                       />
                     </div>
                     <div>
-                      <label className="block text-[13px] font-medium mb-1">GSTIN</label>
+                      <label className="block font-body text-[12.5px] font-medium mb-1">
+                        GSTIN
+                      </label>
                       <input
                         type="text"
                         value={profileForm.gstin}
                         onChange={(e) =>
                           setProfileForm({ ...profileForm, gstin: e.target.value })
                         }
-                        className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#fbfaf9] border border-[#e3e1dc] text-[14px] tabular-nums"
+                        className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#f4f5f7] border border-[#dce1ea] text-[14px] tabular-nums"
                       />
                     </div>
                     <div>
-                      <label className="block text-[13px] font-medium mb-1">Bank AD Code</label>
+                      <label className="block font-body text-[12.5px] font-medium mb-1">
+                        Bank AD Code
+                      </label>
                       <input
                         type="text"
                         value={profileForm.adCode}
                         onChange={(e) =>
                           setProfileForm({ ...profileForm, adCode: e.target.value })
                         }
-                        className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#fbfaf9] border border-[#e3e1dc] text-[14px] tabular-nums"
+                        className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#f4f5f7] border border-[#dce1ea] text-[14px] tabular-nums"
                       />
                     </div>
                     <div>
-                      <label className="block text-[13px] font-medium mb-1">Primary Hyderabad Station</label>
+                      <label className="block font-body text-[12.5px] font-medium mb-1">
+                        Primary Hyderabad Station
+                      </label>
                       <select
                         value={profileForm.preferredStation}
                         onChange={(e) =>
@@ -459,9 +493,11 @@ export const ClientPortalOverlay: React.FC = () => {
                             preferredStation: e.target.value as typeof profileForm.preferredStation,
                           })
                         }
-                        className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#fbfaf9] border border-[#e3e1dc] text-[14px]"
+                        className="w-full h-[42px] px-3.5 rounded-[8px] bg-[#f4f5f7] border border-[#dce1ea] text-[14px]"
                       >
-                        <option value="RGIA Air Cargo Complex (HYD)">RGIA Air Cargo Complex (HYD)</option>
+                        <option value="RGIA Air Cargo Complex (HYD)">
+                          RGIA Air Cargo Complex (HYD)
+                        </option>
                         <option value="ICD Sanathnagar">ICD Sanathnagar</option>
                         <option value="ICD Thimmapur">ICD Thimmapur</option>
                       </select>
@@ -469,7 +505,7 @@ export const ClientPortalOverlay: React.FC = () => {
                     <div className="sm:col-span-2 pt-2">
                       <button
                         type="submit"
-                        className="h-[44px] px-6 rounded-full bg-[#191818] text-white font-medium text-[14px] cursor-pointer"
+                        className="h-[44px] px-6 rounded-full bg-[#1e56f0] hover:bg-[#1344cc] text-white font-mono-tech text-[11.5px] uppercase tracking-[0.05em] cursor-pointer"
                       >
                         Save KYC Profile & Sync to Zoho CRM
                       </button>
@@ -478,41 +514,47 @@ export const ClientPortalOverlay: React.FC = () => {
                 )}
 
                 {tab === 'crm' && (
-                  <div className="bg-white rounded-[16px] border border-[#e6e4df] p-6 space-y-4">
-                    <h4 className="font-display text-[19px] font-medium">
+                  <div className="bg-white rounded-[14px] border border-[#dce1ea] p-6 space-y-4">
+                    <h4 className="font-display text-[18px] font-semibold">
                       Real-Time CRM & Notification Controls
                     </h4>
-                    <label className="flex items-center justify-between p-3.5 rounded-[10px] bg-[#fbfaf9] border border-[#eae8e4] cursor-pointer">
-                      <span className="text-[14px]">Two-Factor Authentication (2FA) for Document Vault</span>
+                    <label className="flex items-center justify-between p-3.5 rounded-[10px] bg-[#f4f5f7] border border-[#dce1ea] cursor-pointer">
+                      <span className="text-[14px]">
+                        Two-Factor Authentication (2FA) for Document Vault
+                      </span>
                       <input
                         type="checkbox"
                         checked={clientProfile.twoFactorEnabled}
                         onChange={(e) =>
                           updateClientProfile({ twoFactorEnabled: e.target.checked })
                         }
-                        className="w-4 h-4 accent-[#191818]"
+                        className="w-4 h-4 accent-[#1e56f0]"
                       />
                     </label>
-                    <label className="flex items-center justify-between p-3.5 rounded-[10px] bg-[#fbfaf9] border border-[#eae8e4] cursor-pointer">
-                      <span className="text-[14px]">WhatsApp & SMS Alert on ICEGATE Out-of-Charge</span>
+                    <label className="flex items-center justify-between p-3.5 rounded-[10px] bg-[#f4f5f7] border border-[#dce1ea] cursor-pointer">
+                      <span className="text-[14px]">
+                        WhatsApp & SMS Alert on ICEGATE Out-of-Charge
+                      </span>
                       <input
                         type="checkbox"
                         checked={clientProfile.smsWhatsappAlerts}
                         onChange={(e) =>
                           updateClientProfile({ smsWhatsappAlerts: e.target.checked })
                         }
-                        className="w-4 h-4 accent-[#191818]"
+                        className="w-4 h-4 accent-[#1e56f0]"
                       />
                     </label>
-                    <label className="flex items-center justify-between p-3.5 rounded-[10px] bg-[#fbfaf9] border border-[#eae8e4] cursor-pointer">
-                      <span className="text-[14px]">Bi-Directional Zoho CRM Deal & Document Sync</span>
+                    <label className="flex items-center justify-between p-3.5 rounded-[10px] bg-[#f4f5f7] border border-[#dce1ea] cursor-pointer">
+                      <span className="text-[14px]">
+                        Bi-Directional Zoho CRM Deal & Document Sync
+                      </span>
                       <input
                         type="checkbox"
                         checked={clientProfile.crmPortalSync}
                         onChange={(e) =>
                           updateClientProfile({ crmPortalSync: e.target.checked })
                         }
-                        className="w-4 h-4 accent-[#191818]"
+                        className="w-4 h-4 accent-[#1e56f0]"
                       />
                     </label>
                   </div>

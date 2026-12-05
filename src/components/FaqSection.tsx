@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { CaretDown, MagnifyingGlass } from '@phosphor-icons/react';
 import { HYDERABAD_FAQS } from '../data/customsData';
 import { useApp } from '../context/AppContext';
-import { CONSULT_EASE, SectionEyebrow } from './ConsultPrimitives';
+import { MERIDIAN_EASE } from './MeridianPrimitives';
 
 type FaqFilter = 'all' | 'documentation' | 'compliance' | 'hyderabad';
 
@@ -41,128 +41,133 @@ export const FaqSection: React.FC = () => {
   return (
     <section
       id="faq"
-      className="scroll-mt-[84px] w-full bg-[#fbfaf9] py-20 sm:py-28 px-5 sm:px-10"
+      className="scroll-mt-[68px] w-full bg-[#f6f8fc] text-[#0d1117] py-20 sm:py-28 px-5 sm:px-10 border-b border-[#dce1ea]"
     >
-      <div className="max-w-[1040px] mx-auto">
-        <div className="flex flex-col items-center text-center gap-4 mb-10">
-          <SectionEyebrow label={t.faq.eyebrow} />
-          <h2 className="font-display text-[34px] sm:text-[46px] lg:text-[53px] font-medium leading-[1.15] tracking-[-0.05em] text-[#191818]">
-            {t.faq.headline}
-          </h2>
-          <p className="font-body text-[16px] sm:text-[18px] text-[#5c5b5a] leading-[1.6] max-w-[620px]">
-            {t.faq.subtitle}
-          </p>
-        </div>
-
-        {/* Search & Category Filter Row */}
-        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-8">
-          <div className="flex flex-wrap items-center gap-2">
-            {categories.map((cat) => (
-              <button
-                key={cat.key}
-                type="button"
-                onClick={() => setFilter(cat.key)}
-                className={`h-[38px] px-4 rounded-full text-[13.5px] font-medium transition-all active:scale-[0.96] cursor-pointer ${
-                  filter === cat.key
-                    ? 'bg-[#191818] text-white'
-                    : 'bg-white border border-[#e5e3de] text-[#5c5b5a] hover:text-[#191818]'
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative md:w-[290px]">
-            <MagnifyingGlass className="w-4 h-4 text-[#5c5b5a] absolute start-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t.faq.searchPlaceholder}
-              aria-label={t.faq.searchPlaceholder}
-              className="w-full h-[42px] ps-10 pe-4 rounded-full bg-white border border-[#e5e3de] text-[14px] text-[#191818] placeholder:text-[#5c5b5a]/70 focus:border-[#191818] outline-none"
-            />
-          </div>
-        </div>
-
-        {/* Concise Scannable FAQ Accordion */}
-        {visibleFaqs.length === 0 ? (
-          <div className="bg-white rounded-[15px] border border-dashed border-[#dedede] p-10 text-center space-y-2">
-            <p className="font-display text-[19px] font-medium text-[#191818]">
-              No matching customs questions found
-            </p>
-            <p className="font-body text-[14px] text-[#5c5b5a]">
-              Clear your search filter or send your query directly to our Hyderabad CHA desk below.
-            </p>
-          </div>
-        ) : (
+      <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        {/* Left Sticky Column: Headline, Search & Category Filter */}
+        <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
           <div className="space-y-3">
-            {visibleFaqs.map((item, idx) => {
-              const isOpen = openId === item.id;
-              const numLabel = String(idx + 1).padStart(2, '0');
-              return (
-                <div
-                  key={item.id}
-                  className={`rounded-[12px] bg-white border transition-colors ${
-                    isOpen ? 'border-[#191818]/25' : 'border-[#eae8e4] hover:border-[#d5d3ce]'
+            <p className="font-mono-tech text-[11.5px] font-medium tracking-[0.08em] uppercase text-[#1e56f0]">
+              {t.faq.eyebrow}
+            </p>
+            <h2 className="font-monument text-[36px] sm:text-[48px] lg:text-[56px] uppercase text-[#0d1117]">
+              {t.faq.headline}
+            </h2>
+            <p className="font-body text-[15px] leading-[1.6] text-[#4c5565] max-w-[420px]">
+              {t.faq.subtitle}
+            </p>
+          </div>
+
+          <div className="space-y-4">
+            <div className="relative">
+              <MagnifyingGlass className="w-4 h-4 text-[#687385] absolute start-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder={t.faq.searchPlaceholder}
+                aria-label={t.faq.searchPlaceholder}
+                className="w-full h-[44px] ps-11 pe-4 rounded-full bg-[#f4f5f7] border border-[#dce1ea] text-[14px] text-[#0d1117] placeholder:text-[#687385] focus:border-[#1e56f0] outline-none"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              {categories.map((cat) => (
+                <button
+                  key={cat.key}
+                  type="button"
+                  onClick={() => setFilter(cat.key)}
+                  className={`h-[36px] px-4 rounded-full font-mono-tech text-[11.5px] uppercase tracking-[0.04em] transition-colors active:scale-[0.96] cursor-pointer ${
+                    filter === cat.key
+                      ? 'bg-[#1e56f0] text-white'
+                      : 'bg-[#f4f5f7] border border-[#dce1ea] text-[#4c5565] hover:text-[#0d1117]'
                   }`}
                 >
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenId(isOpen ? '' : item.id)}
-                    className="w-full px-6 py-5 flex items-center justify-between gap-4 text-start cursor-pointer"
-                  >
-                    <div className="flex items-start sm:items-center gap-4">
-                      <span className="font-body tabular-nums text-[14px] text-[#5c5b5a] pt-0.5 sm:pt-0">
-                        {numLabel}
-                      </span>
-                      <h3 className="font-display text-[18px] sm:text-[20px] font-medium tracking-[-0.03em] text-[#191818]">
-                        {item.question}
-                      </h3>
-                    </div>
-                    <CaretDown
-                      className={`w-4 h-4 shrink-0 text-[#191818] transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isOpen ? 'rotate-180' : ''
-                      }`}
-                    />
-                  </button>
-
-                  <AnimatePresence initial={false}>
-                    {isOpen && (
-                      <motion.div
-                        initial={{ opacity: 0, height: 0 }}
-                        animate={{ opacity: 1, height: 'auto' }}
-                        exit={{ opacity: 0, height: 0 }}
-                        transition={{ duration: 0.28, ease: CONSULT_EASE }}
-                        className="overflow-hidden"
-                      >
-                        <div className="px-6 pb-5 ps-14 font-body text-[15px] leading-[1.6] text-[#5c5b5a]">
-                          {item.answer}
-                        </div>
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
-              );
-            })}
+                  {cat.label}
+                </button>
+              ))}
+            </div>
           </div>
-        )}
+        </div>
 
-        {filter === 'all' && !search.trim() && filteredFaqs.length > 5 && (
-          <div className="mt-7 text-center">
-            <button
-              type="button"
-              onClick={() => setShowAll((s) => !s)}
-              className="h-[42px] px-6 rounded-full bg-white border border-[#dedcd6] hover:border-[#191818] text-[13.5px] font-medium text-[#191818] transition-colors active:scale-[0.96] cursor-pointer"
-            >
-              {showAll
-                ? 'Show top 5 questions'
-                : `Show all ${filteredFaqs.length} Hyderabad customs FAQs`}
-            </button>
-          </div>
-        )}
+        {/* Right Column: Hairline Accordion */}
+        <div className="lg:col-span-7">
+          {visibleFaqs.length === 0 ? (
+            <div className="rounded-[12px] border border-dashed border-[#dce1ea] p-10 text-center space-y-2 bg-[#f4f5f7]">
+              <p className="font-display text-[18px] font-medium text-[#0d1117]">
+                No matching customs questions found
+              </p>
+              <p className="font-body text-[14px] text-[#4c5565]">
+                Clear your search filter or submit your inquiry directly to our Hyderabad CHA desk below.
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-[#dce1ea] border-t border-b border-[#dce1ea]">
+              {visibleFaqs.map((item, idx) => {
+                const isOpen = openId === item.id;
+                const numLabel = String(idx + 1).padStart(2, '0');
+                return (
+                  <div key={item.id} className="py-2">
+                    <button
+                      type="button"
+                      aria-expanded={isOpen}
+                      onClick={() => setOpenId(isOpen ? '' : item.id)}
+                      className="w-full py-4 flex items-center justify-between gap-4 text-start cursor-pointer group"
+                    >
+                      <div className="flex items-baseline gap-4 min-w-0">
+                        <span
+                          className={`font-mono-tech tabular-nums text-[12px] shrink-0 ${
+                            isOpen ? 'text-[#1e56f0]' : 'text-[#687385]'
+                          }`}
+                        >
+                          {numLabel}
+                        </span>
+                        <h3 className="font-display text-[17.5px] sm:text-[19px] font-semibold tracking-[-0.02em] text-[#0d1117] group-hover:text-[#1e56f0] transition-colors">
+                          {item.question}
+                        </h3>
+                      </div>
+                      <CaretDown
+                        className={`w-4 h-4 shrink-0 transition-transform duration-300 ${
+                          isOpen ? 'rotate-180 text-[#1e56f0]' : 'text-[#687385]'
+                        }`}
+                      />
+                    </button>
+
+                    <AnimatePresence initial={false}>
+                      {isOpen && (
+                        <motion.div
+                          initial={{ opacity: 0, height: 0 }}
+                          animate={{ opacity: 1, height: 'auto' }}
+                          exit={{ opacity: 0, height: 0 }}
+                          transition={{ duration: 0.25, ease: MERIDIAN_EASE }}
+                          className="overflow-hidden"
+                        >
+                          <div className="pb-5 ps-9 font-body text-[14.5px] leading-[1.62] text-[#4c5565]">
+                            {item.answer}
+                          </div>
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {filter === 'all' && !search.trim() && filteredFaqs.length > 5 && (
+            <div className="mt-7">
+              <button
+                type="button"
+                onClick={() => setShowAll((s) => !s)}
+                className="h-[40px] px-5 rounded-full bg-[#f4f5f7] border border-[#dce1ea] hover:border-[#1e56f0] font-mono-tech text-[11.5px] uppercase tracking-[0.05em] text-[#0d1117] transition-colors active:scale-[0.96] cursor-pointer"
+              >
+                {showAll
+                  ? 'Show top 5 questions'
+                  : `Show all ${filteredFaqs.length} Hyderabad customs FAQs`}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </section>
   );

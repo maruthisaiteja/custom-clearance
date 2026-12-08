@@ -146,38 +146,45 @@ export const HeroGlobe: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [hoveredHub, setHoveredHub] = useState<GlobeCity | null>(null);
 
-  const dragRef = useRef({ active: false, lastX: 0, yawOffset: -1.16, velocity: 0 });
+  const dragRef = useRef({
+    active: false,
+    lastX: 0,
+    yawOffset: -1.05,
+    velocity: 0,
+    hoverTilt: 0,
+    targetTilt: 0,
+  });
   const scrollProgressRef = useRef(0);
 
-  // Staged GSAP entrance for Hero typography
+  // Smooth architectural entrance for Hero typography
   useGSAP(
     () => {
       const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
 
-      tl.from('.hero-overline', { opacity: 0, y: 12, duration: 0.45 }, 0.05)
+      tl.from('.hero-overline', { opacity: 0, y: 10, duration: 0.48 }, 0.04)
         .fromTo(
           '.hero-line',
-          { clipPath: 'inset(0 100% 0 0)', x: -18, opacity: 0.25 },
+          { clipPath: 'inset(0 0 100% 0)', y: 26, opacity: 0.15 },
           {
-            clipPath: 'inset(0 0% 0 0)',
-            x: 0,
+            clipPath: 'inset(0 0 0% 0)',
+            y: 0,
             opacity: 1,
-            duration: 0.72,
-            stagger: 0.11,
-            ease: 'steps(10)',
+            duration: 0.78,
+            stagger: 0.09,
+            ease: 'power4.out',
           },
-          0.14
+          0.1
         )
         .from(
           '.hero-lede, .hero-ctas, .hero-lane-pill',
-          { opacity: 0, y: 14, duration: 0.52, stagger: 0.07 },
-          0.44
+          { opacity: 0, y: 14, duration: 0.54, stagger: 0.06, ease: 'power3.out' },
+          0.34
         );
     },
     { scope: wrapperRef, dependencies: [locale] }
   );
 
-  // Authentic Freight Globe fixed Cobalt Horizon Curtain + stepped glitch exit syncing with Section 2 (#about)
+  // Fast, Sleek Cobalt Horizon Wave transitioning smoothly into Section 2 (#about) across 136vh
   useEffect(() => {
     const updateHorizon = () => {
       const wrapperEl = wrapperRef.current;
@@ -209,22 +216,21 @@ export const HeroGlobe: React.FC = () => {
 
       const wrapH = wrapperEl.offsetHeight;
       const y = window.scrollY;
-      const e = (wrapH - y) / vh - 0.47;
+      // Tightened 136vh coordinate curve -> ~2x faster handoff directly into #about
+      const e = (wrapH - y) / vh - 0.17;
 
-      // Hide fixed Hero stage completely once Section 2 owns the viewport
-      stageEl.style.visibility = e < -0.06 ? 'hidden' : 'visible';
+      stageEl.style.visibility = e < -0.02 ? 'hidden' : 'visible';
 
-      const dimProgress = Math.max(0, Math.min(1, (0.98 - e) / 0.7));
+      const dimProgress = Math.max(0, Math.min(1, (1.0 - e) / 0.65));
       scrollProgressRef.current = dimProgress;
 
-      // Stepped glitch wipe-out & upward drift on Hero copy as Cobalt Horizon passes through it
-      const k = Math.max(0, Math.min(1, (0.95 - e) / 0.44));
+      const k = Math.max(0, Math.min(1, (1.0 - e) / 0.42));
       if (copyInnerEl) {
-        copyInnerEl.style.transform = k > 0.002 ? `translate3d(0, ${(-5.5 * k).toFixed(2)}vh, 0)` : '';
-        copyInnerEl.style.opacity = k > 0.002 ? String(Math.max(0, 1 - k * 1.05)) : '';
+        copyInnerEl.style.transform = k > 0.002 ? `translate3d(0, ${(-4.5 * k).toFixed(2)}vh, 0)` : '';
+        copyInnerEl.style.opacity = k > 0.002 ? String(Math.max(0, 1 - k * 1.1)) : '';
       }
       if (stationsEl) {
-        const stationOp = Math.max(0, Math.min(1, 1 - (0.9 - e) / 0.35));
+        const stationOp = Math.max(0, Math.min(1, 1 - (0.95 - e) / 0.32));
         stationsEl.style.opacity = stationOp < 0.995 ? String(stationOp) : '';
       }
 
@@ -236,30 +242,21 @@ export const HeroGlobe: React.FC = () => {
           line.style.textShadow = '';
         });
       } else {
-        const stepIdx = Math.floor(k * 16);
         lines.forEach((line, idx) => {
-          const clipR = Math.min(100, k * k * 100);
-          line.style.clipPath = `inset(0 ${clipR.toFixed(1)}% 0 0)`;
-          if (k < 0.92) {
-            const sign = (stepIdx + idx) % 2 === 0 ? 1 : -1;
-            const jitter = sign * Math.sin((stepIdx + 1) * (idx + 1.7)) * 12 * (1 - k);
-            line.style.transform = `translate3d(${jitter.toFixed(1)}px, 0, 0)`;
-            line.style.textShadow = `${(-sign * 3).toFixed(1)}px 0 rgba(47, 99, 255, ${(0.55 * (1 - k)).toFixed(2)}), ${(sign * 2).toFixed(1)}px 0 rgba(13, 17, 23, ${(0.35 * (1 - k)).toFixed(2)})`;
-          } else {
-            line.style.transform = '';
-            line.style.textShadow = '';
-          }
+          const clipB = Math.min(100, (k * k + idx * 0.04) * 100);
+          line.style.clipPath = `inset(0 0 ${clipB.toFixed(1)}% 0)`;
+          line.style.transform = '';
+          line.style.textShadow = '';
         });
       }
 
-      // Massive viewport-wide elliptical arch rising with pure #ffffff sheet below cobalt crest
       if (e > 1.04) {
         horizonEl.style.display = 'none';
         return;
       }
 
-      const edge = e > 0.12 ? e : -0.03 + 0.15 * Math.exp((e - 0.12) / 0.15);
-      const tFade = Math.max(0, Math.min(1, (-0.12 - e) / 0.4));
+      const edge = e > 0.14 ? e : -0.02 + 0.16 * Math.exp((e - 0.14) / 0.14);
+      const tFade = Math.max(0, Math.min(1, (-0.06 - e) / 0.34));
       const easeFade = tFade < 0.5 ? 2 * tFade * tFade : 1 - Math.pow(-2 * tFade + 2, 2) / 2;
       const op = 1 - easeFade;
 
@@ -268,13 +265,14 @@ export const HeroGlobe: React.FC = () => {
         return;
       }
 
+      // Slimmer, crisper sapphire-to-white arch rim (31% Rx band instead of 66% Rx fog wall)
       const Rx = Math.max(0.75 * vw, 0.9 * vh);
-      const Ry = 0.72 * vh;
+      const Ry = 0.68 * vh;
       const centreY = edge * vh - Ry;
 
       horizonEl.style.display = 'block';
       horizonEl.style.opacity = op.toFixed(3);
-      horizonEl.style.background = `radial-gradient(${Rx.toFixed(1)}px ${Ry.toFixed(1)}px at 50% ${centreY.toFixed(1)}px, rgba(255,255,255,0) 0px, rgba(238,242,255,0) ${(0.985 * Rx).toFixed(1)}px, rgba(214,224,255,0.6) ${(1.0 * Rx).toFixed(1)}px, #9fb2ff ${(1.06 * Rx).toFixed(1)}px, #5a80ff ${(1.14 * Rx).toFixed(1)}px, #2f63ff ${(1.236 * Rx).toFixed(1)}px, #5a80ff ${(1.32 * Rx).toFixed(1)}px, #a9bcff ${(1.42 * Rx).toFixed(1)}px, #dfe6ff ${(1.53 * Rx).toFixed(1)}px, #ffffff ${(1.65 * Rx).toFixed(1)}px, #ffffff 4200px)`;
+      horizonEl.style.background = `radial-gradient(${Rx.toFixed(1)}px ${Ry.toFixed(1)}px at 50% ${centreY.toFixed(1)}px, rgba(255,255,255,0) 0px, rgba(238,242,255,0) ${(0.995 * Rx).toFixed(1)}px, rgba(185,204,255,0.58) ${(1.015 * Rx).toFixed(1)}px, #5a80ff ${(1.070 * Rx).toFixed(1)}px, #2f63ff ${(1.125 * Rx).toFixed(1)}px, #7fa0ff ${(1.185 * Rx).toFixed(1)}px, #dce6ff ${(1.250 * Rx).toFixed(1)}px, #ffffff ${(1.320 * Rx).toFixed(1)}px, #ffffff 3600px)`;
     };
 
     updateHorizon();
@@ -300,9 +298,9 @@ export const HeroGlobe: React.FC = () => {
     const parallels = [-30, 0, 30, 60];
     const meridians = [-120, -60, 0, 60, 120, 180];
 
-    const tiltX = (14 * Math.PI) / 180;
-    const cosTilt = Math.cos(tiltX);
-    const sinTilt = Math.sin(tiltX);
+    const baseTiltX = (14 * Math.PI) / 180;
+    let cosTilt = Math.cos(baseTiltX);
+    let sinTilt = Math.sin(baseTiltX);
 
     let raf = 0;
     const startTime = performance.now();
@@ -342,16 +340,22 @@ export const HeroGlobe: React.FC = () => {
         dragRef.current.velocity *= 0.94;
       }
 
+      dragRef.current.hoverTilt += (dragRef.current.targetTilt - dragRef.current.hoverTilt) * 0.08;
+      const frameTilt = baseTiltX + dragRef.current.hoverTilt;
+      cosTilt = Math.cos(frameTilt);
+      sinTilt = Math.sin(frameTilt);
+
       const elapsed = (now - startTime) / 1000;
-      const autoYaw = -(elapsed * 0.052);
-      const yaw = dragRef.current.yawOffset + autoYaw;
+      // Bounded gentle East-West corridor pan keeps FRA, JEA, HYD & SZX crisp on the front hemisphere while supporting full 360° user drag
+      const idleSweep = Math.sin(elapsed * 0.22) * 0.14;
+      const yaw = dragRef.current.yawOffset + idleSweep;
 
       const isDesktop = window.innerWidth >= 1024;
       const R = isDesktop
-        ? Math.min(width * 0.31, height * 0.46)
-        : Math.min(width * 0.42, height * 0.44);
-      const cx = isDesktop ? width * 0.76 : width * 0.5;
-      const cy = isDesktop ? height * 0.53 : height * 0.5;
+        ? Math.min(width * 0.275, height * 0.425)
+        : Math.min(width * 0.41, height * 0.42);
+      const cx = isDesktop ? width * 0.745 : width * 0.5;
+      const cy = isDesktop ? height * 0.515 : height * 0.5;
       const dim = isDesktop ? Math.max(0.28, 1 - scrollProgressRef.current * 0.72) : 1;
 
       ctx.save();
@@ -459,8 +463,8 @@ export const HeroGlobe: React.FC = () => {
         ctx.fill();
       });
 
-      // Great-circle trade arcs + live animated cargo light pulses travelling toward Hyderabad
-      const arcProgress = Math.min(1, elapsed / 1.15);
+      // Great-circle trade arcs bounded strictly within front sphere surface (no orphan horizon lines)
+      const arcProgress = Math.min(1, elapsed / 1.1);
       TRADE_ARCS.forEach(([fromIdx, toIdx], idx) => {
         const a = cityVectors[fromIdx].vec;
         const b = cityVectors[toIdx].vec;
@@ -476,9 +480,10 @@ export const HeroGlobe: React.FC = () => {
           const ly = a[1] * (1 - tStep) + b[1] * tStep;
           const lz = a[2] * (1 - tStep) + b[2] * tStep;
           const len = Math.hypot(lx, ly, lz) || 1;
-          const loft = 1 + Math.sin(tStep * Math.PI) * 0.15;
+          const loft = 1 + Math.sin(tStep * Math.PI) * 0.075;
           const p = project((lx / len) * loft, (ly / len) * loft, (lz / len) * loft, yaw);
-          if (p.z < -0.08) {
+          const radialSq = p.x * p.x + p.y * p.y;
+          if (p.z < 0.02 || radialSq > 1.03) {
             drawing = false;
             continue;
           }
@@ -495,16 +500,16 @@ export const HeroGlobe: React.FC = () => {
         ctx.lineWidth = idx === 0 ? 1.9 : 1.5;
         ctx.stroke();
 
-        // Moving cargo transit light packet along each arc
+        // Moving cargo transit light packet along each visible arc
         if (arcProgress > 0.95) {
-          const phase = (elapsed * 0.38 + idx * 0.33) % 1;
+          const phase = (elapsed * 0.4 + idx * 0.33) % 1;
           const lx = a[0] * (1 - phase) + b[0] * phase;
           const ly = a[1] * (1 - phase) + b[1] * phase;
           const lz = a[2] * (1 - phase) + b[2] * phase;
           const len = Math.hypot(lx, ly, lz) || 1;
-          const loft = 1 + Math.sin(phase * Math.PI) * 0.15;
+          const loft = 1 + Math.sin(phase * Math.PI) * 0.075;
           const pkt = project((lx / len) * loft, (ly / len) * loft, (lz / len) * loft, yaw);
-          if (pkt.z > 0) {
+          if (pkt.z > 0.02 && pkt.x * pkt.x + pkt.y * pkt.y <= 1.03) {
             const px = cx + pkt.x * R;
             const py = cy - pkt.y * R;
             ctx.beginPath();
@@ -583,6 +588,9 @@ export const HeroGlobe: React.FC = () => {
         dragRef.current.yawOffset += step;
         dragRef.current.velocity = step;
       }
+      if (rect.height > 0) {
+        dragRef.current.targetTilt = ((my / rect.height) - 0.5) * 0.11;
+      }
 
       const hit = screenPins.find(
         (sp) => sp.visible && Math.hypot(sp.sx - mx, sp.sy - my) < 28
@@ -640,24 +648,24 @@ export const HeroGlobe: React.FC = () => {
     <section
       ref={wrapperRef}
       id="hero"
-      className="relative w-full lg:h-[168vh] bg-white"
+      className="relative w-full lg:h-[136vh] bg-white"
     >
       {/* Fixed 100vh Stage on Desktop -> Hidden once Section 2 (#about) owns viewport */}
       <div
         ref={stageRef}
         className="lg:fixed lg:inset-0 lg:z-[1] w-full lg:h-screen bg-white overflow-hidden"
       >
-        {/* Enlarged, Vertically Centered Flagship Copy Column */}
-        <div className="relative z-20 max-w-[1440px] mx-auto lg:h-full px-5 sm:px-10 pt-24 sm:pt-28 pb-8 flex flex-col justify-between lg:pointer-events-none">
+        {/* Viewport-Proportioned Flagship Copy Column */}
+        <div className="relative z-20 max-w-[1440px] mx-auto lg:h-full px-5 sm:px-10 pt-[88px] sm:pt-[96px] lg:pt-[90px] pb-6 lg:pb-7 flex flex-col justify-between lg:pointer-events-none">
           <div
             ref={copyInnerRef}
-            className="my-auto max-w-[780px] pointer-events-auto py-4 lg:py-0 will-change-transform"
+            className="my-auto max-w-[680px] pointer-events-auto py-3 lg:py-0 will-change-transform"
           >
-            <p className="hero-overline font-mono-tech text-[12px] sm:text-[13px] font-semibold tracking-[0.1em] uppercase text-[#2f63ff] mb-4">
+            <p className="hero-overline font-mono-tech text-[11px] sm:text-[12px] font-semibold tracking-[0.14em] uppercase text-[#2f63ff] mb-3.5">
               {t.hero.overline}
             </p>
 
-            <h1 className="font-monument text-[58px] sm:text-[84px] lg:text-[108px] xl:text-[118px] leading-[0.94] text-[#0d1117] uppercase mb-6">
+            <h1 className="font-monument text-[clamp(48px,min(6.4vw,9.6vh),102px)] leading-[0.94] tracking-[-0.01em] text-[#0d1117] uppercase mb-5">
               {t.hero.globeHeadline.map((line, idx) => (
                 <span key={`${idx}-${line}`} className="hero-line block overflow-hidden">
                   {line}
@@ -665,7 +673,7 @@ export const HeroGlobe: React.FC = () => {
               ))}
             </h1>
 
-            <p className="hero-lede font-body text-[16px] sm:text-[18.5px] leading-[1.56] text-[#4c5565] max-w-[520px] mb-8">
+            <p className="hero-lede font-body text-[clamp(15px,1.12vw,17.5px)] leading-[1.55] text-[#434c5c] max-w-[44ch] mb-7">
               {t.hero.globeSubtitle}
             </p>
 

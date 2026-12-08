@@ -115,10 +115,10 @@ export const OutcomeMetricsSection: React.FC = () => {
     <section
       ref={sectionRef}
       id="about"
-      className="relative z-[3] w-full text-[#0d1117] pt-24 sm:pt-32 pb-20 sm:pb-28 px-5 sm:px-10"
+      className="relative z-[3] w-full text-[#0d1117] pt-16 sm:pt-24 pb-20 sm:pb-28 px-5 sm:px-10"
       style={{
         background:
-          'linear-gradient(to bottom, rgba(255, 255, 255, 0) 0px, rgba(255, 255, 255, 0.94) 96px, #ffffff 200px)',
+          'linear-gradient(to bottom, rgba(255, 255, 255, 0) 0px, rgba(255, 255, 255, 0.96) 56px, #ffffff 115px)',
       }}
     >
       <div className="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">

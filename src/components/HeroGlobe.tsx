@@ -333,6 +333,10 @@ export const HeroGlobe: React.FC = () => {
       if (!parent) return;
       const width = parent.clientWidth;
       const height = parent.clientHeight;
+      if (width < 16 || height < 16) {
+        raf = requestAnimationFrame(render);
+        return;
+      }
       ctx.clearRect(0, 0, width, height);
 
       if (!dragRef.current.active && Math.abs(dragRef.current.velocity) > 0.0001) {
@@ -345,7 +349,7 @@ export const HeroGlobe: React.FC = () => {
       cosTilt = Math.cos(frameTilt);
       sinTilt = Math.sin(frameTilt);
 
-      const elapsed = (now - startTime) / 1000;
+      const elapsed = Math.max(0, (now - startTime) / 1000);
       // Bounded gentle East-West corridor pan keeps FRA, JEA, HYD & SZX crisp on the front hemisphere while supporting full 360° user drag
       const idleSweep = Math.sin(elapsed * 0.22) * 0.14;
       const yaw = dragRef.current.yawOffset + idleSweep;
@@ -540,7 +544,7 @@ export const HeroGlobe: React.FC = () => {
           const pulseB = ((elapsed + 1.1) % 2.2) / 2.2;
           [pulseA, pulseB].forEach((pv) => {
             ctx.beginPath();
-            ctx.arc(sx, sy, 5 + pv * 18, 0, Math.PI * 2);
+            ctx.arc(sx, sy, Math.max(1, 5 + pv * 18), 0, Math.PI * 2);
             ctx.strokeStyle = `rgba(47, 99, 255, ${(1 - pv) * 0.48})`;
             ctx.lineWidth = 1.4;
             ctx.stroke();

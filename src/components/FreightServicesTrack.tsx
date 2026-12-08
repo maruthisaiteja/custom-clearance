@@ -113,44 +113,26 @@ export const FreightServicesTrack: React.FC = () => {
     };
   }, [locale]);
 
-  // Preload articulated RGBA cutouts + run 60fps mechanical kinematics & horizontal track
+  // Eagerly preload compact RGBA WebP cutouts + run 60fps mechanical kinematics & horizontal track
   useEffect(() => {
-    const assets: RigAssets = {
-      stack: null,
-      rsBase: null,
-      rsBoom: null,
-      rsSpreader: null,
-      container: null,
-      truck: null,
-      ready: false,
+    const mkImg = (src: string): HTMLImageElement => {
+      const img = new Image();
+      img.decoding = 'async';
+      img.src = src;
+      return img;
     };
 
-    const loadImg = (src: string): Promise<HTMLImageElement> =>
-      new Promise((resolve) => {
-        const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(img);
-        img.src = src;
-      });
-
-    let alive = true;
-    Promise.all([
-      loadImg('/images/rig-container-stack.png'),
-      loadImg('/images/rig-stacker-base.png'),
-      loadImg('/images/rig-stacker-boom.png'),
-      loadImg('/images/rig-stacker-spreader.png'),
-      loadImg('/images/rig-container-navy.png'),
-      loadImg('/images/rig-truck-empty.png'),
-    ]).then(([stack, rsBase, rsBoom, rsSpreader, container, truck]) => {
-      if (!alive) return;
-      assets.stack = stack;
-      assets.rsBase = rsBase;
-      assets.rsBoom = rsBoom;
-      assets.rsSpreader = rsSpreader;
-      assets.container = container;
-      assets.truck = truck;
-      assets.ready = true;
-    });
+    const assets: RigAssets = {
+      stack: mkImg('/images/rig-container-stack.webp'),
+      rsBase: mkImg('/images/rig-stacker-base.webp'),
+      rsBoom: mkImg('/images/rig-stacker-boom.webp'),
+      rsSpreader: mkImg('/images/rig-stacker-spreader.webp'),
+      container: mkImg('/images/rig-container-navy.webp'),
+      truck: mkImg('/images/rig-truck-empty.webp'),
+      ready: true,
+    };
+    const imgReady = (img: HTMLImageElement | null): img is HTMLImageElement =>
+      Boolean(img && img.complete && img.naturalWidth > 0);
 
     const resizeCanvas = () => {
       const canvas = canvasRef.current;
@@ -333,7 +315,7 @@ export const FreightServicesTrack: React.FC = () => {
 
       // A. Left 3-Container Yard Stack fades cleanly out before hitting left margin
       const stackFade = 1 - smoothstep(0.14, 0.28, q);
-      if (assets.stack && assets.stack.complete && stackFade > 0.01) {
+      if (imgReady(assets.stack) && stackFade > 0.01) {
         const stackH = contH * 2.02;
         const stackW = stackH * (1141 / 622);
         const stackSlide = easeInOutCubic(smoothstep(0.02, 0.28, q)) * (stackW * 0.42);
@@ -347,11 +329,10 @@ export const FreightServicesTrack: React.FC = () => {
       }
 
       // B. Base Semi-Truck Tractor + Trailer Frame
-      drawAxleShadow(truckX + rigW * 0.16, rigW * 0.11, 1);
-      drawAxleShadow(truckX + rigW * 0.56, rigW * 0.08, 1);
-      drawAxleShadow(truckX + rigW * 0.84, rigW * 0.09, 1);
-
-      if (assets.truck && assets.truck.complete) {
+      if (imgReady(assets.truck)) {
+        drawAxleShadow(truckX + rigW * 0.16, rigW * 0.11, 1);
+        drawAxleShadow(truckX + rigW * 0.56, rigW * 0.08, 1);
+        drawAxleShadow(truckX + rigW * 0.84, rigW * 0.09, 1);
         ctx.drawImage(assets.truck, truckX, truckGroundY - rigH, rigW, rigH);
       }
 
@@ -403,12 +384,14 @@ export const FreightServicesTrack: React.FC = () => {
       const contY = isSeated ? seatedContY : spreaderForkY - 3;
 
       const rsOpacity = 1 - smoothstep(0.78, 0.94, q);
+      const rsVisualReady =
+        imgReady(assets.rsBase) && imgReady(assets.rsBoom) && imgReady(assets.rsSpreader);
 
-      if (rsOpacity > 0.01) {
+      if (rsOpacity > 0.01 && rsVisualReady) {
         const baseX = turretWorldX - RS_BASE_TURRET.x * s;
         const baseY = turretWorldY - RS_BASE_TURRET.y * s;
-        const baseW = (assets.rsBase?.width || 770) * s;
-        const baseH = (assets.rsBase?.height || 421) * s;
+        const baseW = 770 * s;
+        const baseH = 421 * s;
 
         drawAxleShadow(baseX + baseW * 0.25, baseW * 0.16, rsOpacity);
         drawAxleShadow(baseX + baseW * 0.75, baseW * 0.16, rsOpacity);
@@ -420,7 +403,6 @@ export const FreightServicesTrack: React.FC = () => {
         const mx = lerp(baseLugWorldX, boomLugWorldX, 0.54);
         const my = lerp(baseLugWorldY, boomLugWorldY, 0.54);
 
-        // Sleek chrome upper piston rod
         ctx.lineCap = 'round';
         ctx.beginPath();
         ctx.moveTo(mx, my);
@@ -436,7 +418,6 @@ export const FreightServicesTrack: React.FC = () => {
         ctx.lineWidth = Math.max(1.5, 4 * s);
         ctx.stroke();
 
-        // Heavy matte-black lower cylinder barrel
         ctx.beginPath();
         ctx.moveTo(baseLugWorldX, baseLugWorldY);
         ctx.lineTo(mx, my);
@@ -444,31 +425,26 @@ export const FreightServicesTrack: React.FC = () => {
         ctx.lineWidth = Math.max(6, 17 * s);
         ctx.stroke();
 
-        // Steel pivot pins at both lugs
         ctx.fillStyle = '#2d3544';
         ctx.beginPath();
         ctx.arc(baseLugWorldX, baseLugWorldY, Math.max(3, 6.5 * s), 0, Math.PI * 2);
         ctx.fill();
 
         // 2. Sky-Blue Reach-Stacker Chassis & Operator Cab
-        if (assets.rsBase && assets.rsBase.complete) {
-          ctx.drawImage(assets.rsBase, baseX, baseY, baseW, baseH);
-        }
+        ctx.drawImage(assets.rsBase!, baseX, baseY, baseW, baseH);
 
         // 3. Pivoting Matte-Black Telescopic Boom around Rear Turret Hinge
-        if (assets.rsBoom && assets.rsBoom.complete) {
-          ctx.save();
-          ctx.translate(turretWorldX, turretWorldY);
-          ctx.rotate(boomRad);
-          ctx.drawImage(
-            assets.rsBoom,
-            -RS_BOOM_PIVOT.x * s,
-            -RS_BOOM_PIVOT.y * s,
-            (assets.rsBoom.width || 972) * s,
-            (assets.rsBoom.height || 333) * s
-          );
-          ctx.restore();
-        }
+        ctx.save();
+        ctx.translate(turretWorldX, turretWorldY);
+        ctx.rotate(boomRad);
+        ctx.drawImage(
+          assets.rsBoom!,
+          -RS_BOOM_PIVOT.x * s,
+          -RS_BOOM_PIVOT.y * s,
+          972 * s,
+          333 * s
+        );
+        ctx.restore();
 
         // Upper boom lug pin cap
         ctx.fillStyle = '#384152';
@@ -477,9 +453,9 @@ export const FreightServicesTrack: React.FC = () => {
         ctx.fill();
 
         // 4. Telescoping Steel Twist-Lock End Clamps reaching out cleanly to 40ft Container Corners
-        if (releaseT < 0.75) {
+        if (releaseT < 0.75 && imgReady(assets.container)) {
           const clampOpacity = 1 - smoothstep(0.25, 0.75, releaseT);
-          const spW = (assets.rsSpreader?.width || 266) * s;
+          const spW = 266 * s;
           const beamY = spreaderForkY - 7 * s;
           const leftReachX = Math.min(tipWorldX - spW * 0.42, contX + contW * 0.03);
           const rightReachX = Math.max(tipWorldX + spW * 0.42, contX + contW * 0.97);
@@ -488,7 +464,6 @@ export const FreightServicesTrack: React.FC = () => {
           ctx.globalAlpha = rsOpacity * clampOpacity;
           ctx.fillStyle = '#1b2028';
           ctx.fillRect(leftReachX, beamY - 2.5 * s, rightReachX - leftReachX, 5.5 * s);
-          // Safety amber corner twist-lock latches
           ctx.fillStyle = '#d6a419';
           ctx.fillRect(leftReachX, beamY - 1.5 * s, 9 * s, 9 * s);
           ctx.fillRect(rightReachX - 9 * s, beamY - 1.5 * s, 9 * s, 9 * s);
@@ -496,28 +471,24 @@ export const FreightServicesTrack: React.FC = () => {
         }
 
         // 5. Self-Leveling Yellow/Black Hazard Spreader Head (always stays horizontal at tip!)
-        if (assets.rsSpreader && assets.rsSpreader.complete) {
-          const spW = (assets.rsSpreader.width || 266) * s;
-          const spH = (assets.rsSpreader.height || 186) * s;
-          ctx.drawImage(
-            assets.rsSpreader,
-            tipWorldX - RS_SPREADER_PIVOT.x * s,
-            tipWorldY - RS_SPREADER_PIVOT.y * s,
-            spW,
-            spH
-          );
-        }
+        ctx.drawImage(
+          assets.rsSpreader!,
+          tipWorldX - RS_SPREADER_PIVOT.x * s,
+          tipWorldY - RS_SPREADER_PIVOT.y * s,
+          266 * s,
+          186 * s
+        );
 
         ctx.restore();
       }
 
       // D. Deep Navy 40ft Container (locked under hazard spreader or seated cleanly on flatbed bolster)
-      if (assets.container && assets.container.complete) {
+      if (imgReady(assets.container) && (rsVisualReady || isSeated)) {
         ctx.drawImage(assets.container, contX, contY, contW, contH);
       }
 
       // Cobalt corner lock light flash on exact chassis lockdown
-      if (isSeated) {
+      if (isSeated && imgReady(assets.container)) {
         const lockAlpha = smoothstep(0.62, 0.72, q);
         ctx.save();
         ctx.fillStyle = `rgba(47, 99, 255, ${(0.88 * lockAlpha).toFixed(2)})`;
@@ -531,7 +502,6 @@ export const FreightServicesTrack: React.FC = () => {
     rafId = requestAnimationFrame(frame);
 
     return () => {
-      alive = false;
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resizeCanvas);
     };
@@ -751,7 +721,7 @@ export const FreightServicesTrack: React.FC = () => {
               {t.services.giantWord}
             </span>
             <img
-              src="/images/rig-truck-loaded.png"
+              src="/images/rig-truck-loaded.webp"
               alt="EasyWay Customs intermodal cargo truck"
               className="relative z-10 w-full max-w-[440px] h-auto object-contain object-bottom"
             />

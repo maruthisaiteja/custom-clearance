@@ -52,11 +52,20 @@ const CORRIDOR_HUBS: GlobeCity[] = [
     shipmentId: 'EWL-HYD-6841',
     cargoNote: 'SB-7741092 · Export Cleared & Released',
   },
+  {
+    code: 'SIN',
+    label: 'SINGAPORE',
+    lat: 1.3521,
+    lon: 103.8198,
+    shipmentId: 'EWL-HYD-9024',
+    cargoNote: 'BOE-4951105 · Biopharma Reagents (Air Express)',
+  },
 ];
 
 const TRADE_ARCS: [number, number][] = [
   [1, 0], // FRA -> HYD
   [2, 0], // SZX -> HYD
+  [4, 0], // SIN -> HYD
   [0, 3], // HYD -> JEA
 ];
 
@@ -356,32 +365,76 @@ export const HeroGlobe: React.FC = () => {
 
       const isDesktop = window.innerWidth >= 1024;
       const R = isDesktop
-        ? Math.min(width * 0.275, height * 0.425)
+        ? Math.min(width * 0.268, height * 0.42)
         : Math.min(width * 0.41, height * 0.42);
-      const cx = isDesktop ? width * 0.745 : width * 0.5;
+      const cx = isDesktop ? width * 0.76 : width * 0.5;
       const cy = isDesktop ? height * 0.515 : height * 0.5;
       const dim = isDesktop ? Math.max(0.28, 1 - scrollProgressRef.current * 0.72) : 1;
 
       ctx.save();
       ctx.globalAlpha = dim;
 
-      // Sphere cobalt atmosphere gradient + subtle outer limb scatter
+      // 1. Outer Atmospheric Sapphire Halo surrounding Earth sphere
+      const corona = ctx.createRadialGradient(cx, cy, R * 0.92, cx, cy, R * 1.15);
+      corona.addColorStop(0, 'rgba(47, 99, 255, 0.16)');
+      corona.addColorStop(0.55, 'rgba(130, 162, 255, 0.08)');
+      corona.addColorStop(1, 'rgba(47, 99, 255, 0)');
+      ctx.beginPath();
+      ctx.arc(cx, cy, R * 1.15, 0, Math.PI * 2);
+      ctx.fillStyle = corona;
+      ctx.fill();
+
+      // 2. Sphere Cobalt Depth Gradient + crisp upper-left solar sheen
       const grad = ctx.createRadialGradient(
-        cx - R * 0.24,
-        cy - R * 0.18,
-        R * 0.12,
-        cx,
-        cy,
-        R * 1.06
+        cx - R * 0.28,
+        cy - R * 0.24,
+        R * 0.08,
+        cx + R * 0.08,
+        cy + R * 0.08,
+        R * 1.05
       );
-      grad.addColorStop(0, 'rgba(255, 255, 255, 0.98)');
-      grad.addColorStop(0.68, 'rgba(238, 242, 255, 0.94)');
-      grad.addColorStop(0.92, 'rgba(169, 188, 255, 0.52)');
-      grad.addColorStop(1, 'rgba(47, 99, 255, 0.1)');
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.99)');
+      grad.addColorStop(0.58, 'rgba(236, 241, 255, 0.96)');
+      grad.addColorStop(0.86, 'rgba(162, 184, 255, 0.56)');
+      grad.addColorStop(1, 'rgba(47, 99, 255, 0.18)');
       ctx.beginPath();
       ctx.arc(cx, cy, R, 0, Math.PI * 2);
       ctx.fillStyle = grad;
       ctx.fill();
+
+      // 3. Rotating Inclined 3D Orbital Freight Ring at altitude 1.055 * R
+      ctx.save();
+      ctx.setLineDash([4, 6]);
+      ctx.lineDashOffset = -(elapsed * 18);
+      ctx.strokeStyle = 'rgba(47, 99, 255, 0.22)';
+      ctx.lineWidth = 1.1;
+      ctx.beginPath();
+      let ringActive = false;
+      const ringRot = elapsed * 0.15;
+      for (let lon = -180; lon <= 180; lon += 4) {
+        const rad = (lon * Math.PI) / 180;
+        const rx0 = Math.sin(rad);
+        const rz0 = Math.cos(rad);
+        const tiltOrb = 0.36;
+        const oy = rx0 * Math.sin(tiltOrb);
+        const ox = rx0 * Math.cos(tiltOrb);
+        const oz = rz0;
+        const p = project(ox * 1.055, oy * 1.055, oz * 1.055, yaw + ringRot);
+        if (p.z < 0.02) {
+          ringActive = false;
+          continue;
+        }
+        const sx = cx + p.x * R;
+        const sy = cy - p.y * R;
+        if (!ringActive) {
+          ctx.moveTo(sx, sy);
+          ringActive = true;
+        } else {
+          ctx.lineTo(sx, sy);
+        }
+      }
+      ctx.stroke();
+      ctx.restore();
 
       // Delicate lat/lon orbital graticule wireframe
       ctx.strokeStyle = 'rgba(47, 99, 255, 0.085)';
@@ -500,34 +553,53 @@ export const HeroGlobe: React.FC = () => {
             ctx.lineTo(sx, sy);
           }
         }
-        ctx.strokeStyle = idx === 2 ? 'rgba(47, 99, 255, 0.65)' : 'rgba(47, 99, 255, 0.92)';
-        ctx.lineWidth = idx === 0 ? 1.9 : 1.5;
+        ctx.strokeStyle = idx === 3 ? 'rgba(47, 99, 255, 0.55)' : 'rgba(47, 99, 255, 0.85)';
+        ctx.lineWidth = idx === 0 ? 2.0 : 1.5;
         ctx.stroke();
 
-        // Moving cargo transit light packet along each visible arc
-        if (arcProgress > 0.95) {
-          const phase = (elapsed * 0.4 + idx * 0.33) % 1;
-          const lx = a[0] * (1 - phase) + b[0] * phase;
-          const ly = a[1] * (1 - phase) + b[1] * phase;
-          const lz = a[2] * (1 - phase) + b[2] * phase;
-          const len = Math.hypot(lx, ly, lz) || 1;
-          const loft = 1 + Math.sin(phase * Math.PI) * 0.075;
-          const pkt = project((lx / len) * loft, (ly / len) * loft, (lz / len) * loft, yaw);
-          if (pkt.z > 0.02 && pkt.x * pkt.x + pkt.y * pkt.y <= 1.03) {
-            const px = cx + pkt.x * R;
-            const py = cy - pkt.y * R;
-            ctx.beginPath();
-            ctx.arc(px, py, 3.6, 0, Math.PI * 2);
-            ctx.fillStyle = '#ffffff';
-            ctx.fill();
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = '#2f63ff';
-            ctx.stroke();
+        // Luminous Comet-Tail Cargo Pulse streaking cleanly across the corridor arc
+        if (arcProgress > 0.92) {
+          const phase = (elapsed * 0.42 + idx * 0.27) % 1;
+          // 10-step fading glowing comet tail behind active pulse
+          for (let k = 10; k >= 0; k--) {
+            const tp = phase - k * 0.015;
+            if (tp < 0 || tp > 1) continue;
+            const lx = a[0] * (1 - tp) + b[0] * tp;
+            const ly = a[1] * (1 - tp) + b[1] * tp;
+            const lz = a[2] * (1 - tp) + b[2] * tp;
+            const len = Math.hypot(lx, ly, lz) || 1;
+            const loft = 1 + Math.sin(tp * Math.PI) * 0.075;
+            const pkt = project((lx / len) * loft, (ly / len) * loft, (lz / len) * loft, yaw);
+            if (pkt.z > 0.02 && pkt.x * pkt.x + pkt.y * pkt.y <= 1.03) {
+              const px = cx + pkt.x * R;
+              const py = cy - pkt.y * R;
+              const ratio = 1 - k / 11;
+              if (k === 0) {
+                // Lead glowing beacon sphere
+                ctx.beginPath();
+                ctx.arc(px, py, 6.2, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(47, 99, 255, 0.25)';
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.arc(px, py, 3.6, 0, Math.PI * 2);
+                ctx.fillStyle = '#ffffff';
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#2f63ff';
+                ctx.stroke();
+              } else {
+                ctx.beginPath();
+                ctx.arc(px, py, 1.2 + ratio * 1.8, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(47, 99, 255, ${(ratio * 0.72).toFixed(2)})`;
+                ctx.fill();
+              }
+            }
           }
         }
       });
 
-      // Port Pins & Labels
+      // Port Pins & High-Contrast Frosted Pill Labels (zero text collision over dots)
       screenPins.length = 0;
       cityVectors.forEach((hub) => {
         const p = project(hub.vec[0], hub.vec[1], hub.vec[2], yaw);
@@ -544,27 +616,44 @@ export const HeroGlobe: React.FC = () => {
           const pulseB = ((elapsed + 1.1) % 2.2) / 2.2;
           [pulseA, pulseB].forEach((pv) => {
             ctx.beginPath();
-            ctx.arc(sx, sy, Math.max(1, 5 + pv * 18), 0, Math.PI * 2);
-            ctx.strokeStyle = `rgba(47, 99, 255, ${(1 - pv) * 0.48})`;
-            ctx.lineWidth = 1.4;
+            ctx.arc(sx, sy, Math.max(1, 6 + pv * 21), 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(47, 99, 255, ${(1 - pv) * 0.55})`;
+            ctx.lineWidth = 1.6;
             ctx.stroke();
           });
         }
 
         ctx.beginPath();
-        ctx.arc(sx, sy, isHyd ? 5.2 : 3.8, 0, Math.PI * 2);
+        ctx.arc(sx, sy, isHyd ? 5.6 : 4.2, 0, Math.PI * 2);
         ctx.fillStyle = isHyd ? '#2f63ff' : '#0d1117';
         ctx.fill();
-        ctx.lineWidth = 1.6;
+        ctx.lineWidth = 1.8;
         ctx.strokeStyle = '#ffffff';
         ctx.stroke();
 
-        const nearRightEdge = sx > width - 135;
-        ctx.font = `500 ${isDesktop ? 11.5 : 9.5}px "JetBrains Mono", monospace`;
-        ctx.fillStyle = isHyd ? '#2f63ff' : '#0d1117';
-        ctx.textAlign = nearRightEdge ? 'right' : 'left';
+        const nearRightEdge = sx > width - 148;
+        const fontPx = isDesktop ? 10.5 : 9;
+        ctx.font = `600 ${fontPx}px "JetBrains Mono", monospace`;
+        const metrics = ctx.measureText(hub.label);
+        const pillW = metrics.width + 14;
+        const pillH = fontPx + 9;
+        const pillX = nearRightEdge ? sx - 10 - pillW : sx + 10;
+        const pillY = sy - pillH * 0.5;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(pillX, pillY, pillW, pillH, 6);
+        ctx.fillStyle = isHyd ? 'rgba(47, 99, 255, 0.95)' : 'rgba(255, 255, 255, 0.92)';
+        ctx.fill();
+        ctx.strokeStyle = isHyd ? '#2f63ff' : 'rgba(13, 17, 23, 0.14)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+
+        ctx.fillStyle = isHyd ? '#ffffff' : '#0d1117';
+        ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
-        ctx.fillText(hub.label, nearRightEdge ? sx - 9 : sx + 9, sy - 1);
+        ctx.fillText(hub.label, pillX + 7, sy + 0.5);
+        ctx.restore();
       });
 
       ctx.restore();
@@ -659,17 +748,17 @@ export const HeroGlobe: React.FC = () => {
         ref={stageRef}
         className="lg:fixed lg:inset-0 lg:z-[1] w-full lg:h-screen bg-white overflow-hidden"
       >
-        {/* Viewport-Proportioned Flagship Copy Column */}
-        <div className="relative z-20 max-w-[1440px] mx-auto lg:h-full px-5 sm:px-10 pt-[88px] sm:pt-[96px] lg:pt-[90px] pb-6 lg:pb-7 flex flex-col justify-between lg:pointer-events-none">
+        {/* Bold, Balanced Flagship Copy Column */}
+        <div className="relative z-20 max-w-[1440px] mx-auto lg:h-full px-5 sm:px-10 pt-[88px] sm:pt-[96px] lg:pt-[92px] pb-6 lg:pb-8 flex flex-col justify-between lg:pointer-events-none">
           <div
             ref={copyInnerRef}
-            className="my-auto max-w-[680px] pointer-events-auto py-3 lg:py-0 will-change-transform"
+            className="my-auto max-w-[780px] pointer-events-auto py-3 lg:py-0 will-change-transform"
           >
-            <p className="hero-overline font-mono-tech text-[11px] sm:text-[12px] font-semibold tracking-[0.14em] uppercase text-[#2f63ff] mb-3.5">
+            <p className="hero-overline font-mono-tech text-[12px] sm:text-[13.5px] font-semibold tracking-[0.14em] uppercase text-[#2f63ff] mb-3.5">
               {t.hero.overline}
             </p>
 
-            <h1 className="font-monument text-[clamp(48px,min(6.4vw,9.6vh),102px)] leading-[0.94] tracking-[-0.01em] text-[#0d1117] uppercase mb-5">
+            <h1 className="font-monument text-[clamp(56px,min(7.5vw,11.8vh),124px)] leading-[0.92] tracking-[-0.015em] text-[#0d1117] uppercase mb-5">
               {t.hero.globeHeadline.map((line, idx) => (
                 <span key={`${idx}-${line}`} className="hero-line block overflow-hidden">
                   {line}
@@ -677,11 +766,11 @@ export const HeroGlobe: React.FC = () => {
               ))}
             </h1>
 
-            <p className="hero-lede font-body text-[clamp(15px,1.12vw,17.5px)] leading-[1.55] text-[#434c5c] max-w-[44ch] mb-7">
+            <p className="hero-lede font-body text-[clamp(16.5px,1.26vw,19.5px)] font-medium leading-[1.5] text-[#2c3444] max-w-[44ch] mb-7">
               {t.hero.globeSubtitle}
             </p>
 
-            <div className="hero-ctas flex flex-wrap items-center gap-3.5">
+            <div className="hero-ctas flex flex-wrap items-center gap-4">
               <MeridianPillCTA
                 label={t.hero.primaryCta}
                 variant="blue"
@@ -700,7 +789,7 @@ export const HeroGlobe: React.FC = () => {
             ref={stationsRef}
             className="hero-lane-pill flex flex-wrap items-center justify-between gap-4 pointer-events-auto pt-3"
           >
-            <div className="inline-flex flex-wrap items-center gap-x-6 gap-y-1.5 font-mono-tech text-[11px] tracking-[0.06em] text-[#4c5565]">
+            <div className="inline-flex flex-wrap items-center gap-x-6 gap-y-1.5 font-mono-tech text-[12px] font-medium tracking-[0.06em] text-[#4c5565]">
               <span className="inline-flex items-center gap-2 text-[#0d1117]">
                 <span className="w-2 h-2 rounded-full bg-[#2f63ff]" />
                 RGIA AIR CARGO (HYD)

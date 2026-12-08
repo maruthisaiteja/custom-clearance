@@ -88,10 +88,10 @@ export const FreightServicesTrack: React.FC = () => {
       const vh = window.innerHeight || 900;
       const stripW = stripEl.scrollWidth || 2300;
 
-      // Fast-paced Phase A (~0.68 * vh) + agile horizontal card travel (~0.88x ratio)
-      const phaseA = Math.round(vh * 0.68);
-      const travel = Math.max(vw * 0.72, stripW - vw * 0.45 + 110);
-      const phaseB = Math.round(Math.max(vh * 1.1, travel * 0.84));
+      // Balanced fast-paced runway (~1680px total pinned travel, dedicated boom visibility)
+      const phaseA = Math.round(vh * 0.85);
+      const travel = Math.max(vw * 0.68, stripW - vw * 0.45 + 110);
+      const phaseB = Math.round(Math.max(vh * 0.96, travel * 0.72));
 
       metricsRef.current = { phaseA, phaseB, stripWidth: stripW };
       sectionEl.style.height = `${vh + phaseA + phaseB}px`;
@@ -177,20 +177,20 @@ export const FreightServicesTrack: React.FC = () => {
 
       const { phaseA, phaseB, stripWidth } = metricsRef.current;
 
-      // Seamless pre-roll: reach-stacker begins driving forward with boom elevated even as #services scrolls into view
+      // Light pre-roll awakens reach-stacker on scroll entry; full telescoping sweep plays inside pin
       const preRoll =
         rect.top > 0
-          ? clamp((vh * 0.72 - rect.top) / Math.max(1, vh * 0.72), 0, 1) * 0.22
-          : 0.22;
+          ? clamp((vh * 0.65 - rect.top) / Math.max(1, vh * 0.65), 0, 1) * 0.08
+          : 0.08;
       const scrolledIn = clamp(-rect.top, 0, phaseA + phaseB);
       const targetQ =
         rect.top > 0
           ? preRoll
-          : clamp(0.22 + (scrolledIn / Math.max(1, phaseA)) * 0.78, 0, 1);
+          : clamp(0.08 + (scrolledIn / Math.max(1, phaseA)) * 0.92, 0, 1);
       const targetR = clamp((scrolledIn - phaseA) / Math.max(1, phaseB), 0, 1);
 
-      // Responsive damping (faster response for snappy kinetic scroll feel)
-      const damp = 1 - Math.exp(-16 * dt);
+      // Tight snappy damping so every wheel tick translates cleanly without lag
+      const damp = 1 - Math.exp(-18 * dt);
       animRef.current.q += (targetQ - animRef.current.q) * damp;
       animRef.current.r += (targetR - animRef.current.r) * damp;
 
@@ -336,12 +336,15 @@ export const FreightServicesTrack: React.FC = () => {
         ctx.drawImage(assets.truck, truckX, truckGroundY - rigH, rigW, rigH);
       }
 
-      // C. Articulated Reach-Stacker Kinematics (Rotating Boom + Extending Piston + Self-Leveling Spreader)
+      // C. Articulated + Telescoping Reach-Stacker Kinematics (Zero tire overlap with trailer!)
       const s = (rigH * 1.98) / RS_FULL_H;
-      const driveT = easeInOutCubic(smoothstep(0.00, 0.36, q));
-      const arcLowerT = easeInOutCubic(smoothstep(0.06, 0.62, q));
+      const driveT = easeInOutCubic(smoothstep(0.00, 0.34, q));
+      const arcLowerT = easeInOutCubic(smoothstep(0.08, 0.62, q));
       const releaseT = easeInOutCubic(smoothstep(0.64, 0.74, q));
       const retractT = easeInOutCubic(smoothstep(0.68, 0.94, q));
+
+      // Telescoping boom arm extension keeps reach-stacker front tire ~55px clear of trailer dual wheels
+      const boomExtend = lerp(0.92, 1.14, driveT) - releaseT * 0.16;
 
       // Smooth boom elevation curve: high carry (-13.5 deg) -> flatbed lock (+0.4 deg) -> release lift (-9.0 deg)
       const boomDeg = lerp(-13.5, 0.4, arcLowerT) - releaseT * 9.4;
@@ -349,28 +352,29 @@ export const FreightServicesTrack: React.FC = () => {
       const cosB = Math.cos(boomRad);
       const sinB = Math.sin(boomRad);
 
-      // Compute exact spreader tip offset relative to turret pivot at target lock angle (+0.4 deg) so truck twist-locks align cleanly
+      // Exact spreader tip alignment at locked full reach (+14% boom extension, +0.4 deg)
       const lockRad = (0.4 * Math.PI) / 180;
       const lockTipRelX =
-        (RS_BOOM_TIP_REL.x * Math.cos(lockRad) - RS_BOOM_TIP_REL.y * Math.sin(lockRad)) * s;
+        (RS_BOOM_TIP_REL.x * 1.14 * Math.cos(lockRad) - RS_BOOM_TIP_REL.y * Math.sin(lockRad)) * s;
 
       const flatbedCenterX = deckLeft + contW * 0.5;
       const targetTurretX = flatbedCenterX - lockTipRelX;
-      const startTurretX = cw * 0.145 + RS_BASE_TURRET.x * s;
+      const startTurretX = cw * 0.105 + RS_BASE_TURRET.x * s;
       const turretWorldX =
-        lerp(startTurretX, targetTurretX, driveT) - retractT * (cw * 0.78);
+        lerp(startTurretX, targetTurretX, driveT) - retractT * (cw * 0.76);
       const turretWorldY = yHorizon - (RS_BASE_H - RS_BASE_TURRET.y) * s;
 
-      // Exact rotated tip & piston lug positions in canvas pixels
+      // Exact rotated + telescoped tip & piston lug positions in canvas pixels
       const tipWorldX =
-        turretWorldX + (RS_BOOM_TIP_REL.x * cosB - RS_BOOM_TIP_REL.y * sinB) * s;
+        turretWorldX + (RS_BOOM_TIP_REL.x * boomExtend * cosB - RS_BOOM_TIP_REL.y * sinB) * s;
       const tipWorldY =
-        turretWorldY + (RS_BOOM_TIP_REL.x * sinB + RS_BOOM_TIP_REL.y * cosB) * s;
+        turretWorldY + (RS_BOOM_TIP_REL.x * boomExtend * sinB + RS_BOOM_TIP_REL.y * cosB) * s;
 
+      const lugExtend = Math.min(1.05, Math.max(0.95, boomExtend));
       const boomLugWorldX =
-        turretWorldX + (RS_BOOM_LUG_REL.x * cosB - RS_BOOM_LUG_REL.y * sinB) * s;
+        turretWorldX + (RS_BOOM_LUG_REL.x * lugExtend * cosB - RS_BOOM_LUG_REL.y * sinB) * s;
       const boomLugWorldY =
-        turretWorldY + (RS_BOOM_LUG_REL.x * sinB + RS_BOOM_LUG_REL.y * cosB) * s;
+        turretWorldY + (RS_BOOM_LUG_REL.x * lugExtend * sinB + RS_BOOM_LUG_REL.y * cosB) * s;
 
       const baseLugWorldX = turretWorldX + RS_BASE_LUG_REL.x * s;
       const baseLugWorldY = turretWorldY + RS_BASE_LUG_REL.y * s;
@@ -433,10 +437,11 @@ export const FreightServicesTrack: React.FC = () => {
         // 2. Sky-Blue Reach-Stacker Chassis & Operator Cab
         ctx.drawImage(assets.rsBase!, baseX, baseY, baseW, baseH);
 
-        // 3. Pivoting Matte-Black Telescopic Boom around Rear Turret Hinge
+        // 3. Pivoting & Telescoping Matte-Black Boom around Rear Turret Hinge
         ctx.save();
         ctx.translate(turretWorldX, turretWorldY);
         ctx.rotate(boomRad);
+        ctx.scale(boomExtend, 1);
         ctx.drawImage(
           assets.rsBoom!,
           -RS_BOOM_PIVOT.x * s,
